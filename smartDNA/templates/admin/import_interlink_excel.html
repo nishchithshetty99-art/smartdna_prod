@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %}
+{% load admin_static %}
+{% load i18n %}
+{% load suit_tags %}
+{% load smartdna_tags %}
+<head>
+<title>{% block title %}{{'Import Data'}} | {{ 'ADMIN_NAME'|site_title}}{% endblock %}</title>
+{% block extrahead %}
+{% endblock %}
+{# Additional CSS includes #}
+{% block extrastyle %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}" media="all">
+<style>
+div.import_form{
+  /*background-color: #cdcdb1;*/
+    width: 380px;
+}
+#help_popups{
+
+  margin: auto;
+  width: 50%;
+  padding: 10px;
+
+}
+
+#help_popup {
+    display: none;
+    position: absolute;
+    z-index: 99999;
+    width: 320px;
+    top:140px;
+    left: 520px;
+    padding: 4px;
+    background: #EEEFEB;
+    color: #000000;
+    border: 1px solid #4D4F53;
+    margin: 0px;
+    -webkit-box-shadow: 0px 0px 5px 0px rgba(164, 164, 164, 1);
+    box-shadow: 0px 0px 5px 0px rgba(164, 164, 164, 1);
+}
+</style>
+{% endblock %}
+{% block extrajs %}
+<script type="text/javascript" src="{% static 'js/my_project.js' %}"></script>
+<script >
+function help(bool) {
+    if (bool) {
+        document.getElementById("help_popup").style.display = "block";
+    }
+    else if (bool==false) {
+        document.getElementById("help_popup").style.display = "none";
+    }
+}
+//   var e = document.getElementById('help_popup_parent');
+//   e.onmouseover = function() {
+//   document.getElementById('help_popup').style.display = 'block';
+// }
+// e.onmouseout = function() {
+//   document.getElementById('help_popup').style.display = 'none';
+// }
+</script>
+{% endblock %}
+</head>
+
+<body>
+{% block breadcrumbs %}
+                <ul class="breadcrumb">
+                  <li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+                      <span class="divider">&raquo;</span>
+                      </li>
+                      <li class="active">
+                      {{ title }}
+                    </li>
+                </ul>
+              {% endblock %}
+<div id="content-main">
+{% block content %}
+    {% if app_list %}
+      {% for app in app_list %}
+        <div class="module">
+        <table class="table-overview applist" summary="{% blocktrans with name=app.name %}Models available in the {{ name }} application.{% endblocktrans %}">
+            <caption><a href="{{ app.app_url }}" class="section">{% trans app.name %}</a></caption>
+            {% for model in app.models %}
+              <tr>
+                <th scope="row">{{ model.name }}</th>
+                {% if model.admin_url %}
+                  <td>
+                    <a href="{{ model.admin_url }}" class="changelink icon">{% trans 'Change' %}</a>
+                  </td>
+                {% else %}
+                  <td>&nbsp;</td>
+                {% endif %}
+
+                {% if model.add_url %}
+                  <td><a href="{{ model.add_url }}" class="addlink icon"><i
+                          class="icon-plus-sign icon-alpha75"></i>{% trans 'Add' %}
+                  </a></td>
+                {% else %}
+                  <td>&nbsp;</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+<div style="padding:0;min-height:550px " class="container-fluid">
+ <div style="display:flex; justify-content:space-around;" >
+<form action="" method="POST" enctype="multipart/form-data" style="width:50%; " >
+{% csrf_token %}
+        <div style="width:100%; height:400px; text-align:center; align-item: space-around;border-right:1px solid blue;  " class="import_form">
+         <h5 style="text-align: left;">{{form.update_method.1 }}</h5>
+         <a href= "/media/documents/interlinkqr.xlsx" download style="margin-top: 1em;">
+             <p class="download" style="color:#001eff; text-align: center; margin-top: 2em; font-size: 1rem;font-weight:bold; ">Download Sample Excel - Interlink Non Clonable QR </p>
+         </a>
+
+         <p style="margin-top: 3em;justify-content:center;">{{ form.excel_file.errors }}</p>
+         <p style="margin-top: 3em;justify-content:center;">{{ form.excel_file  }} </p>
+         <div>
+             <span style="margin-right:1em;font-weight:bold;">{{ form.reel_size.label }} </span>
+             <span style="margin-top: 3em;justify-content:center;">{{ form.reel_size }} </span>
+         </div>
+
+         <input style="margin:1em; justify-content:center; " class="btn btn-primary" type="submit" value="Update"/>
+         <div id="help_popups" style="margin-top: 5em;"  >
+           <span style="text-align:left;border: 2px groove blue; border-radius: 25px; padding: 1em; font-weight:bold; ">* MAX RECORDS : 10000 </span>
+         </div>
+
+         <div style="margin-top:5em;">
+          {%if message == 'Process Completed'%}
+                <p style="color:green; font-weight:bold; font-size: 1.2rem;">{{message }}</p>
+          {%else%}
+                <p style="color:red; font-weight:bold; font-size: 1.2rem;">{{ message }} </p>
+          {%endif %}
+         </div>
+        </div>
+  </form>
+        <div style="width: 50%; justify-content: center;" >
+         <div>
+            <p style="text-align:center;font-weight: bold;font-size:1rem;"><u>Sample Excel File Image</u></p>
+            <div style="text-align: center;">
+             <img src="/media/img/sample-interlinkqr.png" style="width:90%; text-align:center;border:1px solid black;">
+            </div>
+         </div>
+        </div>
+ </div>
+{% endblock %}
+{% block footer_links %}
+ <p>{% last_login_details %}</p>
+<!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+{% endblock %}
+
+{% block header_content %}
+  {{ block.super }}
+<div class="header-content">
+<!-- First icon column -->
+        {% if user.is_superuser %}
+            <!-- Second icon column -->
+            <div class="header-column icon">
+                <i class="icon-cog"></i>
+            </div>
+            <div class="header-column">
+                <a href="/settings/" class="grey">Settings</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+Footer branding name (center)
+{% block footer_branding %}
+<!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+{% endblock %}
+
+{# Footer copyright (right side)
+{% block copyright %}
+Copyright &copy; 2016-17 <a href="http://www.linksmartdna.com/" target="_blank">Linksmart Technologies</a><br>
+sAMM <span>{% app_version %}</span>
+{% endblock %}
+</body>
+

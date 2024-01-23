@@ -1,0 +1,407 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_static suit_tags  %}
+{% load smartdna_tags %}
+{% block extrastyle %}{{ block.super }}
+    {#    <link rel="stylesheet" type="text/css" href="{% static "admin/css/login.css" %}" />#}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}?v=100" media="all">
+{% endblock %}
+{% block extrajs %}
+
+<script type="text/javascript" src="{% static 'js/logo.js' %}?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3/dist/js.cookie.min.js"></script>
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block content-left %}{% endblock %}
+
+{% block container %}
+
+    {% block content %}
+
+        {% if form.errors and not form.non_field_errors and not form.this_is_the_login_form.errors %}
+            <p class="errornote alert alert-error">
+                {% blocktrans count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktrans %}
+            </p>
+        {% endif %}
+
+        {% if form.non_field_errors or form.this_is_the_login_form.errors %}
+            {% for error in form.non_field_errors|add:form.this_is_the_login_form.errors %}
+                <p class="errornote alert alert-error">
+                    {{ error }}
+                </p>
+            {% endfor %}
+        {% endif %}
+        <div id='flex-class' style="display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;height:100vh;">
+        <div id="login_img_Div"style="width:30vw;text-align:center;"></div>
+        <div id="content-main" style="width:350px;" >
+            <h1><i class="icon-lock icon-white"></i> {{ 'ADMIN_NAME'|site_title }}</h1>
+
+                    <form action="{{ app_path }}" method="post" id="login-form" >
+                <div class="hide">
+                    {% csrf_token %}
+                </div>
+                <div class="form-row control-group{% if not form.this_is_the_login_form.errors and form.username.errors %} error{% endif %}">
+                    <label for="id_username" class="control-label required" oninput="checkValue()">
+                          {{ form.username.label }}:
+                    </label>
+                    {{ form.username }}
+                    {% if not form.this_is_the_login_form.errors and form.username.errors %}
+                    <div class="help-block">
+                       {{ form.username.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+
+
+
+                <div class="form-row control-group{% if not form.this_is_the_login_form.errors and form.password.errors %} error{% endif %}">
+                    <label for="id_password" class="control-label required">
+                      {% trans 'Password' %}:
+                    </label>
+                    {{ form.password }}
+                    {% if not form.this_is_the_login_form.errors and form.password.errors %}
+                    <div class="help-block">
+                         {{ form.password.errors }}
+                    </div>
+                    {% endif %}
+
+                    <input type="hidden" name="this_is_the_login_form" value="1"/>
+                    <input type="hidden" name="next" value="/admin/"/>
+                                    </div>
+{% if e_otp_enabled and m_otp_enabled %}
+    <script>
+        $(document).ready(function() {
+            alert("Both email OTP and mobile OTP are enabled.");
+        });
+    </script>
+{% endif %}
+{% if m_otp_enabled %}
+        <div class="form-row control-group" id="otp-div">
+    <label class="control-label required">{% trans 'Mobile Number' %}</label>
+    <input type="tel" id="mobile_number" name="mobile_number" pattern="^[0-9]{10}$" value="" style="width: 90%;" required />
+</div>
+ <div class="form-row control-group" id="captcha">
+        <label class="control-label required">CAPTCHA</label>
+        <input type="text" name="captcha_input" id="captcha_input" required>
+<img id="captchaImage" src="" alt="CAPTCHA Image" style="width: 100px; height: 30px;">
+
+    </div>
+
+<div class="form-row control-group" id="otp-val">
+                     <label class="control-label required">OTP</label>
+                     <div id="otp_div" style="display:flex;justify-content:space-between;">
+                      <input type='text' name="otp" value="" id="m_otp_value" style="width:40%">
+                      <label id="check_otp" style="color:red;font-weight:bold;">OTP Not Verified</label>
+                     </div>
+                     <label type="text" id="timer" style="font-wight:bold;"></label>
+                     <label id="error" style="color:red;font-weight:bold;text-align:center;"></label>
+                </div>
+
+
+     {% endif %}
+{% if e_otp_enabled %}
+
+       <div class="form-row control-group" id="otp-div">
+                     <label class="control-label required">{% trans 'Email' %}</label>
+                     <input type="email" id="email_id"  name="email_id"  pattern="^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$" value="" style="width:90%;"required/>
+                </div>
+
+ <div class="form-row control-group" id="captcha">
+        <label class="control-label required">CAPTCHA</label>
+        <input type="text" name="captcha_input" id="captcha_input" required>
+<img id="captchaImage" src="" alt="CAPTCHA Image" style="width: 100px; height: 30px;">
+
+    </div>
+<div class="form-row control-group" id="otp-val">
+                     <label class="control-label required">OTP</label>
+                     <div id="otp_div" style="display:flex;justify-content:space-between;">
+                      <input type='text' name="otp" value="" id="e_otp_value" style="width:40%">
+                      <label id="check_otp" style="color:red;font-weight:bold;">OTP Not Verified</label>
+                     </div>
+                     <label type="text" id="timer" style="font-wight:bold;"></label>
+                     <label id="error" style="color:red;font-weight:bold;text-align:center;"></label>
+                </div>
+
+
+{% endif %}
+                {% url 'admin_password_reset' as password_reset_url %}
+                {% if password_reset_url %}
+                    <div class="password-reset-link">
+                        <a href="{{ password_reset_url }}">{% trans 'Forgotten your password or username?' %}</a>
+                    </div>
+                {% endif %}
+                <div class="submit-row">
+                   <input type="submit" value="{% trans 'Log in' %}" class="btn btn-info" id="submit_button" />
+                   <button type="button" id="otp_btn" style="display:none;background-color:#4c75f0;color:white;width:25%;border:none;padding:8px;border-radius:10px;font-weight:bold;" onclick="getOtp() ">Get OTP</button>
+                </div>
+
+            </form>
+            <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+        <script type="text/javascript">
+
+        $(document).ready(function() {
+  // Make an AJAX call to retrieve the CAPTCHA image URL
+  $.ajax({
+    url: "/generate_captcha_image/",
+    method: "GET",
+    success: function(response) {
+        captchaText = response.captcha_text;
+      // Set the retrieved URL as the 'src' attribute of the <img> tag
+      $("#captchaImage").attr("src", response.url);
+    },
+    error: function() {
+      console.log("Failed to retrieve CAPTCHA image URL.");
+    }
+  });
+});
+  // Event handler for #otp_value
+  $("#m_otp_value").on("change keyup paste", function() {
+    var m_otp_value = document.getElementById("m_otp_value").value;
+    var mobile_number = document.getElementById("mobile_number").value;
+
+    if (m_otp_value.length == 4) {
+      $.ajax({
+        type: 'POST',
+        url: '/check_otp/',
+        data: {
+          'otp': m_otp_value,
+          'mobile_number': mobile_number
+        },
+        success: function(response) {
+          if (response == "true") {
+              $("#submit_button").show();
+              $("#submit_button").attr("disabled", false);
+              $("#check_otp").html('OTP VERIFIED');
+              $("#check_otp").css({
+                "color": "green",
+                "font-weight": "bold"
+              });
+              $("#otp_btn").hide();
+              document.getElementById("error").innerHTML = "";
+            }else{
+            document.getElementById("error").innerHTML = "Incorrect OTP";
+                document.getElementById("error").style.color = "red";
+          }
+        }
+      });
+    }
+  });
+
+        $("#e_otp_value").on("change keyup paste", function(){
+                     e_otp_value = document.getElementById("e_otp_value").value;
+                console.log("email"+otp);
+                     if(e_otp_value.length == 4){
+                        if(otp == e_otp_value){
+                          $("#submit_button").show();
+                          $("#submit_button").attr("disabled",false);
+                          $("#check_otp").html('OTP VERIFIED');
+                          $("#check_otp").css({"color":"green","font-weight":"bold",});
+                          //document.forms["login-form"].submit();
+                          $("#otp_btn").hide();
+                          document.getElementById("error").innerHTML =  "";
+                        }else{
+                          document.getElementById("error").innerHTML =  "Incorrect OTP";
+                        }
+                     }
+                  });
+const captchaInput = document.getElementById('captcha_input');
+
+captchaInput.addEventListener('input', checkCaptcha);
+
+function checkCaptcha() {
+  const expectedCaptcha = captchaText; // Replace with the actual expected captcha
+
+  if (captchaInput.value === expectedCaptcha) {
+          document.getElementById("error").innerHTML = "Captcha Verified";
+    document.getElementById("error").style.color = "green";
+  //$("#otp_btn").show();
+          document.getElementById('otp_btn').disabled = false;
+          $('#otp_btn').css({"background-color":'#4c75f0'});
+  } else {
+
+          document.getElementById("error").innerHTML = "Incorrect Captcha";
+        document.getElementById("error").style.color = "red";
+          //$("#otp_btn").hide();
+          document.getElementById('otp_btn').disabled = true;
+          $('#otp_btn').css({"background-color":'#acb3c8'});
+  }
+}
+
+//look here
+       var m_otp_login = {{ m_otp_enabled|yesno:"true,false" }};
+       var e_otp_login = {{ e_otp_enabled|yesno:"true,false" }};
+    if (m_otp_login == false && e_otp_login == false){
+            console.log("false");
+      $("#otp-div").hide();
+      $("#otp_btn").hide();
+      $("#otp-val").hide();
+             $("#email_id").prop("disabled",true);
+
+      $("#mobile_number").prop("disabled",true);
+      $("#submit_button").show();
+      $("#submit_button").attr("disabled",false);
+    }
+    document.getElementById('id_username').focus();
+    if (m_otp_login == true){
+      $("#otp-div").show();
+      $("#otp_btn").show();
+      $("#otp-val").show();
+      $("#mobile_number").prop("disabled",false);
+             $("#email_id").prop("disabled",true);
+      $("#submit_button").hide();
+      $("#submit_button").attr("disabled",true);
+    }
+if (e_otp_login == true){
+                  $("#otp-div").show();
+                  $("#otp_btn").show();
+                  $("#otp-val").show();
+        $("#mobile_number").prop("disabled",true);
+                  $("#email_id").prop("disabled",false);
+                  $("#submit_button").hide();
+                  $("#submit_button").attr("disabled",true);
+                }
+
+
+                var otp_value = "";
+      var otp = "";
+      var mobile_verified = false;
+      var x;
+ var email_verified = false;
+      //$("#submit_button").hide();
+      //$("#submit_button").attr("disabled",true);
+
+      $("#mobile_number").on("change keyup paste", function(){
+          mobile_verified  = document.getElementById("mobile_number").validity.valid;
+      });
+         $("#email_id").on("change keyup paste", function(){
+                      email_verified  = document.getElementById("email_id").validity.valid;
+                  });
+
+
+
+function getOtp(){
+        console.log("gettttting otp");
+        if (mobile_verified ==true && email_verified == false){
+        document.getElementById("error").innerHTML = "";
+        var user = document.getElementById("id_username").value;
+        var mobile_number = document.getElementById("mobile_number").value;
+        document.getElementById('otp_btn').disabled = true;
+        $('#otp_btn').css({"background-color":'#acb3c8'});
+        $.ajax({
+          type:'POST',
+          url:'/gen_mobileOTP/',
+          data:{'mobile_number':mobile_number,'user':user},
+          success: function(response){
+                  console.log("response"+response);
+                        console.log(status);
+
+            if (response === "NotAuthorized") {
+                console.log("not authorized");
+                document.getElementById("error").innerHTML = "Phone number not authorized";
+                document.getElementById('otp_btn').disabled = false;
+                $('#otp_btn').css({"background-color":'#4c75f0'});
+
+                return;
+                }
+
+            if(response != ""){
+              var now = new Date();
+              now.setTime(now.getTime() + (120* 1000));
+              Cookies.set('value',response,{expires:now});
+              otp = Cookies.get('value');
+              startTimer();
+            }
+            if(response == "Not OK"){
+              document.getElementById("error").innerHTML =  "Failed to send SMS!Check your mobile number.";
+              document.getElementById("timer").innerHTML =  "";
+              clearInterval(x);
+              document.getElementById('otp_btn').disabled = false;
+              $('#otp_btn').css({"background-color":'#4c75f0'});
+            }
+          }
+        });
+        }
+        else if(email_verified == true && mobile_verified ==false){
+         document.getElementById("error").innerHTML = "";
+                    var email = document.getElementById("email_id").value;
+                 document.getElementById("error").innerHTML = "";
+                    var email = document.getElementById("email_id").value;
+                    startTimer();
+                    document.getElementById('otp_btn').disabled = true;
+                    $('#otp_btn').css({"background-color":'#acb3c8'});
+                    $.ajax({
+                      type:'POST',
+                      url:'/gen_emailOTP/',
+                      data:{'email':email},
+                      success: function(response){
+                        if(response != ""){
+                          var now = new Date();
+                          now.setTime(now.getTime() + (120* 1000));
+                          Cookies.set('value',response,{expires:now});
+                          otp = Cookies.get('value');
+                        }
+                        if(response == "Not OK"){
+                          document.getElementById("error").innerHTML =  "Failed to send Email!Check your mail Id.";
+                          document.getElementById("timer").innerHTML =  "";
+                          clearInterval(x);
+                          document.getElementById('otp_btn').disabled = false;
+                          $('#otp_btn').css({"background-color":'#4c75f0'});
+                        }
+                        if(response == "Invalid Domain"){
+                          document.getElementById("error").innerHTML = "Invalid Email ID.Use official comapany Email ID";
+                          document.getElementById("timer").innerHTML =  "";
+                          clearInterval(x);
+                          document.getElementById('otp_btn').disabled = false;
+                          $('#otp_btn').css({"background-color":'#4c75f0'});
+                        }
+                      }
+                    });
+
+        }
+        else if(email_verified == false){
+                      document.getElementById("error").innerHTML =  "Enter a Valid Email ID";
+                      return;
+                    }
+ else if(mobile_verified == false ){
+          document.getElementById("error").innerHTML =  "Enter a Valid Mobile Number";
+          return;
+        }
+
+
+}
+function startTimer() {
+              var now = new Date();
+              var futureDate = new Date(now.getTime() + 2*60000);
+              x = setInterval(function(){
+              var currentDate = new Date();
+              var timediff = futureDate - currentDate;
+              var minutes = Math.floor((timediff % (1000 * 60 * 60)) / (1000 * 60));
+              var seconds = Math.floor((timediff % (1000 * 60)) / 1000);
+              document.getElementById("timer").innerHTML =  minutes + "m " + seconds + "s ";
+              if (timediff<= 0){
+                   clearInterval(x);
+                   Cookies.remove('value');
+                   otp = ""
+                   document.getElementById("timer").innerHTML =  "OTP EXPIRED";
+                   document.getElementById('otp_btn').disabled = false;
+                   $('#otp_btn').css({"background-color":'#4c75f0'});
+                   console.log("color changed");
+                       }
+                      },1000);
+                 }
+</script>
+
+        </div>
+        </div>
+    {% endblock %}
+{% endblock %}
+

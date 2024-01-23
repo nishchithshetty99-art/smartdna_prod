@@ -1,0 +1,190 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+<style>
+html {
+  overflow: hidden;
+}
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+#skuInfo {
+  height: 100%;
+  width: 100%;
+}
+.just {
+  display: flex;
+  flex-flow: row nowrap;
+}
+.just > li {
+  flex: 1 auto;
+  text-align: center;
+  white-space: nowrap;
+}
+.just > li.active > a, .just > li.active > a:focus, .just > li.active > a:hover {
+  background-color: #c00000;
+}
+.just > li > a {
+  color: #c00000;
+}
+</style>
+</head>
+<body>
+<ul class="nav nav-pills just">
+  <li><a data-toggle="tab" href="#map">Scan Trace</a></li>
+  <li class="active"><a data-toggle="tab" href="#skuInfo">Product Info</a></li>
+</ul>
+<div class="tab-content">
+<div class="tab-pane fade in" id="map"></div>
+<!-- <iframe class="tab-pane fade in" id="skuInfo" src="{% if product_info_link %}{{product_info_link}}{% else %}https://s3.ap-south-1.amazonaws.com/public.linksmart/product.html{% endif %}" name="targetframe" allowTransparency="true" scrolling="yes" frameborder="0"></iframe> -->
+<div class="tab-pane fade in active" id="skuInfo">
+<h3 style="text-align:center;"> Track Your Product Details </h3>
+<br>
+<br>
+<ul>
+{% for item in product_info_link %}
+&nbsp;<li> <a href={{item}}>{{item}}</a></li>
+<br>
+{% endfor %}
+</ul>
+</div>
+</div>
+<script>
+var directionsService;
+var directionsDisplay;
+var points = [
+{% for v in data %}
+{
+    lat: {{ v.lat }},
+    lon: {{ v.lon }},
+    color: '{{ v.color }}',
+},
+{% endfor %}
+];
+
+function initMap() {
+    document.getElementsByTagName("body")[0].style.height = window.innerHeight + "px";
+    directionsService = new google.maps.DirectionsService;
+    directionsDisplay = new google.maps.DirectionsRenderer;
+
+    var map = new google.maps.Map(document.getElementById('map'), {
+                            mapTypeControl: false,
+                            streetViewControl: false,
+                            zoomControl: false,
+                            fullscreenControl: false,
+                            zoom: 11,
+                            center: new google.maps.LatLng(13.13, 77.34)
+                });
+    //directionsDisplay.setMap(map);
+    //displayWayPoints();
+    displayLines(map);
+}
+
+function getLabel(i) {
+    return i.toString();
+    t = i / 26;
+    if(t <= 0) {
+        return String.fromCharCode('A'.charCodeAt(0)+i);
+    }
+    return String.fromCharCode('A'.charCodeAt(0)+t) + String.fromCharCode('A'.charCodeAt(0)+(i%26));
+}
+
+function displayLines(map) {
+    if(points.length < 1) {
+        document.getElementById("map").innerHTML = "Could not generate the route/maps. Please contact LinkSmart for additional information.";
+        return;
+    }
+
+    var waypts = [];
+    var latlngbounds = new google.maps.LatLngBounds(); 
+    for(var i = 0; i < points.length; i++) {
+        var icon_url = "http://maps.google.com/mapfiles/ms/icons/"+points[i].color+".png";
+       
+        var latLng = new google.maps.LatLng(points[i].lat, points[i].lon)
+        waypts.push(latLng);
+        var marker = new google.maps.Marker({
+            position: latLng,
+            //title: 'A',
+            label: {text: getLabel(i), color: points[1].color != 'black' ? 'black' : 'white'},
+            icon: {
+                url: icon_url,
+                scaledSize: new google.maps.Size(40, 40),
+                labelOrigin: new google.maps.Point(19, 14),
+            },
+            map: map
+        });
+        latlngbounds.extend(latLng);
+    }
+
+    var dashLineSymbol = {
+        path: 'M 0,-1 0,1',
+        strokeOpacity: 1,
+        scale: 4
+    };
+    
+
+    var flightPath = new google.maps.Polyline({
+        path: waypts,
+        geodesic: true,
+        //strokeColor: '#FF0000',
+        strokeOpacity: 0,
+        //strokeWeight: 2,
+        icons: [{
+            icon: dashLineSymbol,
+            offset: '0',
+            repeat: '20px'
+          }],
+        map: map
+    });
+
+    map.fitBounds(latlngbounds);
+}
+
+
+function displayWayPoints() {
+    var waypts = [];
+    if(points.length < 1) {
+        document.getElementById("map").innerHTML = "Could not generate the route/maps. Please contact LinkSmart for additional information.";
+        return;
+    }
+    for(var i = 1; i < points.length - 1; i++) {
+        waypts.push({
+            location: new google.maps.LatLng(points[i].lat, points[i].lon),
+            stopover: true
+        });
+    }
+
+    directionsService.route({
+        origin: new google.maps.LatLng(points[0].lat, points[0].lon),
+        destination: new google.maps.LatLng(points[points.length-1].lat, points[points.length-1].lon),
+        waypoints: waypts,
+        optimizeWaypoints: false,
+        travelMode: 'DRIVING'
+    }, function(response, status) {
+        if (status === 'OK') {
+            directionsDisplay.setDirections(response);
+        } else {
+            document.getElementById("map").innerHTML = "Could not generate the route/maps. Please contact LinkSmart for additional information.";
+        }
+    });
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBh-jTfKIbJKIUmW0qUyAs0aIauxpYFA60&callback=initMap"></script>
+</body>
+</html>
+

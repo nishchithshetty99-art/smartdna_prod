@@ -1,0 +1,584 @@
+{% extends "admin/base.html" %}
+{% load admin_static %}
+{% load i18n %}
+{% load suit_tags %}
+{% load smartdna_tags %}
+<head>
+<title>{% block title %}{{'Dashboard'}} | {{ 'ADMIN_NAME'|site_title}}{% endblock %}</title>
+<meta http-equiv="Cache-control" content="no-cache">
+<meta http-equiv="Expires" content="-1">
+{% block extrahead %}
+{% endblock %}
+{# Additional CSS includes #}
+{% block extrastyle %}
+<style> 
+
+#sku,#period,#region {
+
+    width: 150px;
+    height: 25px;
+    text-align:center;
+
+}
+</style>
+<link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}?v=37 media="all">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+{% endblock %}
+{% block extrajs %}
+<script type="text/javascript" src="{% static 'js/jquery-1.7.2.min.js' %}"></script>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script type="text/javascript" src="{% static 'js/analytics.js' %}?v=106"></script>
+<script type="text/javascript" src="{% static 'js/addregion.js' %}?v=103"></script>
+<script type="text/javascript" src="{% static 'js/removeregion.js' %}?v=101"></script>
+<script type="text/javascript" src="{% static 'js/analytics-filter.js' %}?v=100"></script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAwyL535XPUaCZc2-l-_cbmllaKy05e_Oc&callback=myMap"></script>
+<script type="text/javascript">
+$(document).ready(function(){
+
+        //if you wish to keep both the divs hidden by default then dont forget to hide //them           
+        $(".reverse").hide();
+
+       $("#radioTypeF").click(function(){
+             $(".Forward").show();
+             $(".reverse").hide();
+        });
+
+      $("#radioType").click(function(){
+              $(".reverse").show();
+              $(".Forward").hide();
+
+       });
+});
+
+</script>
+{% endblock %}
+</head>
+<body>
+{% block breadcrumbs %}
+{% endblock %}
+<div id="content-main">
+{% block content %}
+    {% if app_list %}
+      {% for app in app_list %}
+        <div class="module">
+        <table class="table-overview applist" summary="{% blocktrans with name=app.name %}Models available in the {{ name }} application.{% endblocktrans %}">
+            <caption><a href="{{ app.app_url }}" class="section">{% trans app.name %}</a></caption>
+            {% for model in app.models %}
+              <tr>
+                <th scope="row">{{ model.name }}</th>
+                {% if model.admin_url %}
+                  <td>
+                    <a href="{{ model.admin_url }}" class="changelink icon">{% trans 'Change' %}</a>
+                  </td>
+                {% else %}
+                  <td>&nbsp;</td>
+                {% endif %}
+                {% if model.add_url %}
+                  <td><a href="{{ model.add_url }}" class="addlink icon"><i
+                          class="icon-plus-sign icon-alpha75"></i>{% trans 'Add' %}
+                  </a></td>
+                {% else %}
+                  <td>&nbsp;</td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </table>
+        </div>
+      {% endfor %}                                                                                             
+    {% endif %}
+  </div>
+
+<div class="title"> SUPPLY CHAIN ANALYTICS </div>
+<p></p>
+<p class="sub-title"> Sales Forecasting   |   Supply Chain Visualization   |   Production Planning </p>
+<br><br>  
+<div style="padding:0;" class="container-fluid" >
+<div>
+<table id="analyticsTable" height="100%" >
+  <tr height="100%">
+    <td id="analytics-data" width="50%" height="20%">
+    <div id="analytics-filter-div" > 
+      <form id="analytics-filter">
+      <table id="analytics-filter-table" >
+      <tr>
+      <th>Region</th>
+      <th>SKU</th>
+      <th>Timing Window</th>
+      </tr>
+      <tr>
+      <td>
+      <input class="input_text" type="text" name="region" id="region" placeholder="Select a region from Map" disabled required>
+      </td>
+      <td>
+      <input class="input_text" list="sku-list" name="sku" id="sku" placeholder="Enter/Select SKU" required>
+      <datalist id="sku-list">
+        <option value="DU1011"></option>
+        <option value="DU1022"></option>
+        <option value="DU1033"></option>
+        <option value="DU1044"></option>
+        <option value="DU1055"></option>
+      </datalist>
+      </td>
+      <td>
+      <select class="input_text" name="period" id="period" required>
+        <option value="month">One Month </option>
+        <option value="quater">A Quater </option>
+        <option value="halfyear">Half-Year</option>
+        <option value="annual">One Year</option>
+      </select>
+      </td>
+      </table>
+      <input type="submit" value="Search" id="analytics-submit">
+      </form>
+    </div> 
+    </td>
+    <td rowspan="6" height="100%" width="100%">
+    <div style="float: right;">
+      <button class="btn" id = "removeregion">  <i class="fa fa-minus" aria-hidden="true" style="color:red;"></i> Remove </button>
+    </div>
+    <div style="float: right;">
+       <button class="btn" id = "addregion"> <i class="fa fa-plus" style="color:green;"></i> Add </button>
+       &nbsp;
+    </div>
+
+    <div style="float: left; padding-bottom: 5px;">
+    <select class="input_text" name="state" id="stateid" required>
+        <option value="">------Select State------</option>
+        <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+        <option value="Assam">Assam</option>
+        <option value="Bihar">Bihar</option>
+        <option value="Chandigarh">Chandigarh</option>
+        <option value="Chhattisgarh">Chhattisgarh</option>
+        <option value="Dadra and Nagar Haveli">Dadra and Nagar Haveli</option>
+        <option value="Daman and Diu">Daman and Diu</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Goa">Goa</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Haryana">Haryana</option>
+        <option value="Himachal Pradesh">Himachal Pradesh</option>
+        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+        <option value="Jharkhand">Jharkhand</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Kerala">Kerala</option>
+        <option value="Lakshadweep">Lakshadweep</option>
+        <option value="Madhya Pradesh">Madhya Pradesh</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Manipur">Manipur</option>
+        <option value="Meghalaya">Meghalaya</option>
+        <option value="Mizoram">Mizoram</option>
+        <option value="Nagaland">Nagaland</option>
+        <option value="Orissa">Orissa</option>
+        <option value="Pondicherry">Pondicherry</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Rajasthan">Rajasthan</option>
+        <option value="Sikkim">Sikkim</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Tripura">Tripura</option>
+        <option value="Telangana">Telangana</option>
+        <option value="Uttaranchal">Uttaranchal</option>
+        <option value="Uttar Pradesh">Uttar Pradesh</option>
+        <option value="West Bengal">West Bengal</option>
+      </select>
+       &nbsp; &nbsp;  &nbsp;  &nbsp;
+    </div>
+    <div id="map" style="width:100%;height:90%;" class="inner-analytics-column-map" ></div>
+    </td>
+  </tr>
+  <tr>
+  <td>
+  <div id="loaders" style="visibility:hidden;"></div>
+  </td>
+  </tr>
+  <div>
+  <!-- <div id="sc" style="overflow:scroll;height:80px;width:100%;overflow:auto"> -->
+  <tr height="100%">
+
+    <td class="side-shadow" width="30%" height="30%">
+         <h3 class="inner-analytics-table-heading"> Select </h3>
+         <table class="sub-inner-analytics-table">
+           <tr>
+          <td>
+              <input id="radioTypeF" type="radio" name="Forward" value="Forward" checked="checked" > Forward
+           </td>
+           <td>  
+              <input id="radioType" type="radio" name="Forward" value="Reverse" > Reverse
+           </td>
+           </tr>
+         </table>
+         </td>
+
+  </tr>
+  <!-- </div> -->
+  </div>
+<tr height="100%" width="100%" >
+  <!-- <div style="overflow:scroll;height:80px;width:100%;overflow:auto"> -->
+<td >
+<!-- <div class="table-container"> -->
+<div style="width:100%;height: 300px;overflow-y:scroll;overflow-x: hidden;">
+<table class="tbl3" style="width:100% height: 100%; ">
+
+      <tr style="width:100%;">
+        <td class="side-shadow"  >
+         <h3 class="inner-analytics-table-heading"> Manufacturer </h3>
+         <!-- <div style="overflow-y:scroll; overflow-x:hidden;max-height: 150px;"> -->
+          <table class="sub-inner-analytics-table">
+           <tr>
+            <td>
+              <img class = "image-green-analytics" src="/media/img/green.png"/>  
+            </td>
+            <td class="inner-analytics-column"> 
+            <p style="font-size:15px !important ; float: left;"> ( M+ ) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>  
+            <div id="M+">--</div> 
+            </td>
+            <td>  
+              <img class = "image-green-analytics" src="/media/img/red.png"/>
+           </td>
+           <td class="inner-analytics-column"> 
+            <p style="font-size:15px !important ; float: left;"> ( M- ) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+            <div id="M-">--</div> 
+           </td>
+            <td rowspan="2">
+              <img class="image-line-analytics" src="/media/img/line.png"/>
+           </td>
+           <td class="inner-analytics-column">
+           <p style="font-size:10px !important ; float: left;">&nbsp;</p> 
+           <div id="NetM+">--</div> 
+           </td>
+        
+           </tr>
+         </table>
+         </td>
+      </tr>
+
+      <tr style="width:100%;">
+        <td class="side-shadow" >
+          <h3 class="inner-analytics-table-heading"> Level 1 </h3>
+          <table class="sub-inner-analytics-table">
+            <tr>
+            <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/green.png"/>  
+            </td>
+            <td class="inner-analytics-column">
+            <table> 
+            <tr class="Forward">
+            <td class="inner-analytics-column">
+            <p style="font-size:15px !important ; float: left;"> ( L1+ ) &nbsp; &nbsp;</p>  
+            <div id="L1+">--</div> 
+            </td>
+            </tr>
+            <tr class="reverse">
+            <td class="inner-analytics-column">
+            <p style="font-size:15px !important ; float: left;"> ( RL1+ ) &nbsp;</p>  
+            <div id="RL1+">--</div> 
+            </td>
+            </tr>
+            </table>
+            </td>
+
+           <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/red.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L1- ) &nbsp;&nbsp;&nbsp;&nbsp;</p>  
+           <div id="L1-">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL1- ) &nbsp;</p>  
+           <div id="RL1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-line-analytics" src="/media/img/line.png"/>
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+         </tr>
+       </table>
+       </td>
+      </tr>
+
+  <tr style="width:100%;">
+  <td class="side-shadow" >
+       <h3 class="inner-analytics-table-heading"> Level 2 </h3>
+       <table class="sub-inner-analytics-table">
+         <tr>
+     <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/green.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L2+ ) &nbsp; &nbsp;</p>  
+           <div id="L2+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL2+ ) &nbsp;</p>  
+           <div id="RL2+">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/red.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L2- ) &nbsp;&nbsp;&nbsp;&nbsp;</p>  
+           <div id="L2-">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL2- ) &nbsp;</p>  
+           <div id="RL2-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-line-analytics" src="/media/img/line.png"/>
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net2+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net2-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+         </tr>
+       </table>
+       </td>
+  </tr>
+  <tr style="width:100%;">
+  <td class="side-shadow" >
+       <h3 class="inner-analytics-table-heading"> Level 3 </h3>
+       <table class="sub-inner-analytics-table">
+         <tr>
+       <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/green.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L3+ ) &nbsp; &nbsp;</p>  
+           <div id="L1+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL3+ ) &nbsp;</p>  
+           <div id="RL1+">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/red.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L3- ) &nbsp;&nbsp;&nbsp;&nbsp;</p>  
+           <div id="L1-">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL3- ) &nbsp;</p>  
+           <div id="RL1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-line-analytics" src="/media/img/line.png"/>
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+         </tr>
+       </table>
+       </td>
+    </tr>
+  <tr style="width:100%;">
+  <td class="side-shadow" >
+       <h3 class="inner-analytics-table-heading"> Level 4 </h3>
+       <table class="sub-inner-analytics-table">
+         <tr>
+       <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/green.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L4+ ) &nbsp; &nbsp;</p>  
+           <div id="L1+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL4+ ) &nbsp;</p>  
+           <div id="RL1+">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-green-analytics" src="/media/img/red.png"/>  
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( L4- ) &nbsp;&nbsp;&nbsp;&nbsp;</p>  
+           <div id="L1-">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;"> ( RL4- ) &nbsp;</p>  
+           <div id="RL1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+
+           <td rowspan="2">
+              <img class="image-line-analytics" src="/media/img/line.png"/>
+           </td>
+           <td class="inner-analytics-column">
+           <table> 
+           <tr class="Forward">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1+">--</div> 
+           </td>
+           </tr>
+           <tr class="reverse">
+           <td class="inner-analytics-column">
+           <p style="font-size:15px !important ; float: left;">&nbsp;</p>  
+           <div id="Net1-">--</div> 
+           </td>
+           </tr>
+           </table>
+           </td>
+         </tr>
+       </table>
+       </td>
+    </tr>
+    <!-- </div> -->
+</table>
+</div>
+</td>
+</tr>
+
+</table>
+</div>
+
+
+ 
+{% endblock %}
+{% block footer_links %}
+ <p>{% last_login_details %}</p>
+{% endblock %}
+
+{% block header_content %}
+  {{ block.super }}
+<div class="header-content">
+<!-- First icon column -->
+<div class="header-column icon">
+<i class="icon-ok-circle"></i><br>
+            <!--<i class="icon-cog"></i>-->
+        </div>
+
+        <div class="header-column" style="margin-right: 20px">
+            <a href="/dashboard/main/" class="grey">DASHBOARD</a><br>
+            <!--<a href="" class="grey">One more link</a>-->
+        </div>
+
+        <div class="header-column" style="margin-right: 20px">
+            <a href="/dashboard/analytics/" class="grey">ANALYTICS</a><br>
+            <!--<a href="" class="grey">One more link</a>-->
+        </div>
+
+        {% if user.is_superuser %}
+            <!-- Second icon column -->
+            <div class="header-column icon">
+                <i class="icon-cog"></i>
+            </div>
+            <div class="header-column">
+                <a href="/settings/" class="grey">Settings</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
+
+Footer branding name (center)
+{% block footer_branding %}
+<!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+{% endblock %}
+{# Footer copyright (right side)
+{% block copyright %}
+Copyright &copy; 2016-17 <a href="http://www.linksmartdna.com/" target="_blank">Linksmart Technologies</a><br>
+sAMM <span>{% app_version %}</span>
+{% endblock %}
+</body>

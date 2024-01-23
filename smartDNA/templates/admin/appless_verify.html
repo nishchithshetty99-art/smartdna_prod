@@ -1,0 +1,269 @@
+<html>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head>
+<style>
+
+@media (max-width:300px){
+.normal-text{
+font-size:5vw !important;
+}
+
+.large-text{
+font-size:7vw;
+}
+
+}
+
+.blink_img {
+  height:120px !important;
+  width:120px !important;
+  animation: blinker 1s linear infinite;
+}
+
+
+@media (min-width: 400px and max-width:500px)
+{
+ .blink_img{
+  height:50px !important;
+  width: 50px !important;
+  animation: blinker 1s linear infinite;
+ }
+
+ @keyframes blinker {
+  50% {opacity:0;}
+ }
+}
+
+@media (min-width: 500px){
+.product-text{
+ text-align:center;
+ font-size: .5rem;
+}
+
+.button-text{
+font-size:19px !important;
+}
+
+.qr-head{
+text-align: center;
+font-size:30px;
+padding:3px;
+
+}
+
+.blink_img{
+height:100px !important;
+width: 100px !important;
+animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+50% {opacity:0;}
+}
+
+.normal-text {
+font-size:25px !important;
+}
+
+.large-text{
+font-size:30px !important;
+}
+
+}
+
+.numberModal{
+ width: 100%;
+ height:100%;
+ background-color:#e8e6e6; 
+}
+
+.numberModalContent{
+ text-align:center;
+}
+
+.title{
+ color:white;
+ background-color: #bf291f;
+ font-weight:bold;
+ padding: .8em;
+}
+
+.phoneButton{
+ margin-top:1em;
+ padding: .5em .5em;
+ font-size:1.2rem;
+ border-radius:15px;
+ outline: none;
+ background-color:#bf291f;
+ color:#fff;
+}
+
+.phoneButton:active{
+ outline:none;
+ background-color: #c43127;
+ transform: translateY(1px);
+}
+ 
+.numCheck{
+ display:none;
+ margin-top: 1em;
+ font-weight:bold;
+ color : red;
+}
+
+.matchNum{
+ display:none;
+ margin-top: 1em;
+ font-weight:bold;
+ color : red;
+}
+.permission{
+ display:none;
+ margin-top: 2em;
+ background-color:#d44c5a;
+ color : white;
+ border-radius : 10px;
+ padding:1em;
+ margin-left:.5em;
+ margin-right:.5em;
+ font-size: 1rem;
+ justify-content: space-between;
+}
+
+.alert{
+ margin-top: 1em;
+ font-weight:bold;
+ color : red;
+}
+
+.note{
+ display:flex;
+ flex-direction: column;
+ justify-content:space-evenly;
+}
+
+
+</style>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js">
+</script>
+</head>
+
+<body>
+<!--Appless verify Phone number modal -->
+<div class="numberModal">
+ <div class="numberModalContent">
+    <h2 class="title">{{company_name}}</h2>
+    <h3>Enter your phone number to proceed </h3>
+    <span class="alert"><i>(Provide Access to user location when <strong>prompted</strong> )</i></span>
+    <p class="numentry">Phone Number</p>
+    <input type='number' value='' id="phoneNum" />
+    <p class="numentry">Re-enter Phone Number</p>
+    <input type='number' value='' id='rePhoneNum' />
+    <p class="numCheck">Enter valid phone number</p>
+    <p class="matchNum">Phone number does not match. Please Re-enter the phone number</p></br>
+    <button onclick=getLocation()  class="phoneButton" type="submit">Submit</button>
+    <section class="permission">
+      <div>Please enable location permission in site settings and try again!</div></br>
+      <div>
+        <div>
+          <img src="/media/ico/padLock.png" >
+        </div> 
+        </br>
+        <div>
+          Click on the padlock icon to enable location permission and submit the form again.
+        </div>
+      </div>
+    </section>
+ </div>
+</div>
+<!--End Phone number modal -->
+
+<script type="text/javascript">
+ const company_name = "{{company_name}}";
+ const asset_code = "{{asset_code}}";
+ var lat = 12.9151778 ;
+ var lon = 77.632178;
+ var permission = true;
+  
+$(document).ready(function(){
+  navigator.permissions.query({name:'geolocation'}).then(function(result) {
+  // Will return ['granted', 'prompt', 'denied']
+  //console.log(result.state);
+  if(result.state == 'granted'){
+   permission = true;
+  }
+  });
+});
+
+function showPosition(position){
+   permission = true;
+   lat = position.coords.latitude;
+   lon = position.coords.longitude;
+   //console.log(lat,lon);
+   $(".permission").css("display","none");
+}
+
+function showError(error){
+  if(error.PERMISSION_DENIED){
+    permission = true;
+    //console.log("Permission denied");
+    $(".permission").css("display","block");
+  }
+}
+
+function getLocation(){
+  var options ={
+    enableHighAccuracy: true,
+    timeout: 5000,
+    maximumAge: 0,
+  }
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(showPosition,showError,options);
+  }else{
+    console.log("The browser doest not support geolocation");
+  }
+  var num = document.getElementById("phoneNum").value;
+  var reNum = document.getElementById("rePhoneNum").value;
+  var checkNum = checkPhonenumber(num);
+  var checkReNum = checkPhonenumber(reNum);
+  if (num != reNum){
+     $(".matchNum").css("display","block");
+     $(".numCheck").css("display","none");
+  }else if(checkNum && checkReNum){
+     $(".numCheck").css("display","none");
+     $(".matchNum").css("display","none");
+     setTimeout(()=> submitNumber(),200);
+  }else {
+     $(".matchNum").css("display","none");
+     $(".numCheck").css("display","block");
+  }
+}
+
+function submitNumber(){
+ var num = document.getElementById("phoneNum").value;
+ var reNum = document.getElementById("rePhoneNum").value;
+ phonenumber = num;
+ if(permission == true){
+   //console.log(lat+"|"+lon);
+   geo_location = String(lat+"|"+lon);
+   var url = window.location.href;
+   Lat = lat
+   const urls = url.replace("/appless_verify/","/verify_qr/")+phonenumber+"/"+lat+"/"+lon;
+   window.location = urls;
+ }
+}
+
+function checkPhonenumber(inputtxt) {
+  var phoneno = /^\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})$/;
+  if(inputtxt.match(phoneno)) {
+    return true;
+  }else {
+    return false;
+  }
+}
+</script>
+
+</body>
+</html>
+                     

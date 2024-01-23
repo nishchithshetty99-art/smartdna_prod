@@ -1,0 +1,329 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+<script src="https://unpkg.com/@googlemaps/markerwithlabel/dist/index.min.js"></script>
+<style>
+html {
+  overflow: hidden;
+}
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+#map {
+  height: 100%;
+  width: 100%;
+}
+#skuInfo {
+  height: 100%;
+  width: 100%;
+}
+.just {
+  display: flex;
+  flex-flow: row nowrap;
+}
+.just > li {
+  flex: 1 auto;
+  text-align: center;
+  white-space: nowrap;
+}
+.just > li.active > a, .just > li.active > a:focus, .just > li.active > a:hover {
+  background-color: #c00000;
+}
+.just > li > a {
+  color: #c00000;
+}
+.message{
+ margin-top:20px;
+ text-align:center;
+ font-weight: bold;
+ color:white; 
+ border: 2px solid #c20c1b;
+ margin-right: 12em;
+ margin-left:12em;
+ font-size: 28px;
+ border-radius: 5px;
+ background-color: #c20c1b;
+}
+.header{
+  text-align: center;
+  font-weight: bold;
+  color:white;
+  font-size: 2rem;
+  background-color:#c20c1b
+}
+
+</style>
+</head>
+<body>
+<div class="tab-content">
+    <div id="map_img" class="">
+      <img src="/media/img/map_img.png" style="width:100%;height:100%"/>
+    </div>
+  <div class="" id="map">
+    {% if message %}
+    <div class="message">{{message}}</div>
+    {% endif %}
+  </div>
+</div>
+<script src="https://unpkg.com/@googlemaps/markerwithlabel/dist/index.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+
+<style type="text/css">
+      .labels {
+        color: black;
+        background-color: white;
+        font-family: Roboto, Arial, sans-serif;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        width: 60px;
+        padding: 2px;
+        border: 1px solid #999;
+        box-sizing: border-box;
+        white-space: nowrap;
+      }
+</style>
+<script>
+var use_gmap = {{ gmap_active|yesno:"true,false" }};
+let directionsService;
+let directionsDisplay;
+let points = [
+{% for v in data %}
+{
+    lat: {{ v.lat }},
+    lng: {{ v.lon }},
+},
+{% endfor %}
+];
+
+let v_points = [
+{% for n in v_points %}
+{
+  lat: {{n.lat}},
+  lng: {{n.lon}},
+},
+{% endfor %}
+];
+
+let pingtime = {{pingtime|safe}}
+let regLat = {{regData.lat}}
+var regLon = {{regData.lng}}
+let map;
+let placeIdArray = [];
+let polylines = [];
+let snappedCoordinates = [];
+let freeSnappedPoints = [];
+let apikey = "{{key}}";
+let snapToRoadApi;
+let regPoints = {lat:regLat,lon:regLon}
+let new_points = {{new_data|safe}}
+
+function initMap() {
+    var asset_code = "{{asset_code}}";
+    console.log("t1 " + use_gmap);
+    if (use_gmap){
+      console.log("t2");
+      checkPointsSize();
+    }else{
+      console.log("t3");
+      getFreeSnapPoints();
+    }
+    console.log("t4");
+    document.getElementsByTagName("body")[0].style.height = window.innerHeight + "px";
+    directionsService = new google.maps.DirectionsService;
+    directionsDisplay = new google.maps.DirectionsRenderer;
+
+     map = new google.maps.Map(document.getElementById('map'), {
+                            mapTypeControl: false,
+                            streetViewControl: false,
+                            zoom: 14,
+                            center: new google.maps.LatLng(regLat, regLon)
+                });
+    console.log("t5");
+    destinationMarker(regPoints,"blue",map);
+    console.log("t6");
+    destinationMarker(points[0],"green",map);
+    destinationMarker(points[points.length -1] ,"red",map);
+    verifyMarker(map);
+    timeMarkerWithLabel(map);
+    console.log(asset_code);
+    if(asset_code =="demo_qr"){
+       $("#map").hide();
+       $("#map_img").show();
+    }else{
+       $("#map_img").hide();
+       $("#map").show();
+    }
+}
+
+function destinationMarker(mark,color,map){
+  let url = "http://maps.google.com/mapfiles/ms/icons/";
+  url += color + "-dot.png";
+  let latlng = new google.maps.LatLng(mark.lat,mark.lng);
+  let marker = new google.maps.Marker({ 
+    map:map,
+    position: latlng,
+    icon: {
+      url:url,
+    },
+  });
+}
+
+function checkPointsSize(){
+  if(points.length > 100){
+     let size = points.length/100;
+     let k = 0;
+     for(let p =0 ;p< size ; p++){
+       let pt = points.slice(k,k+100);
+       snapToRoad(pt);
+       k += 100;
+     }
+  }else{
+    snapToRoad(points);
+  }
+}
+
+function snapToRoad(pt){
+  let transit = pt.map(({lat,lng}) => `${lat},${lng}`);
+  $.get('https://roads.googleapis.com/v1/snapToRoads',{
+    interpolate: true,
+    key: apikey,
+    path: transit.join('|')
+  }, function(data){
+     storeSnapToRoadData(data);
+     drawSnappedPolyLine(map);
+  }
+ );
+}
+
+function storeSnapToRoadData(data){
+  snappedCoordinates = [];
+  placeIdArray = []; 
+  for(let i = 0 ; i < data.snappedPoints.length; i++){
+    let latlon = new google.maps.LatLng(data.snappedPoints[i].location.latitude,data.snappedPoints[i].location.longitude);
+    snappedCoordinates.push(latlon);
+    placeIdArray.push(data.snappedPoints[i].placeId);
+  }
+}
+
+function drawSnappedPolyLine(map){
+  let snappedPolyline = new google.maps.Polyline({
+    path: snappedCoordinates,
+    strokeColor: '#196ffa',
+    strokeWeight:4,
+    strokeOpacity: 0.9,
+  });
+  snappedPolyline.setMap(map);
+  polylines.push(snappedPolyline);
+}
+
+function verifyMarker(map){
+  const img_path = "/media/ico/tick-circle.png"
+  for(let i = 0; i< v_points.length; i++){
+    let latlong = new google.maps.LatLng(v_points[i].lat,v_points[i].lng);
+    new google.maps.Marker({
+      position: latlong,
+      map:map,
+      icon:{
+        url: img_path,
+        size: new google.maps.Size(36,36),
+        scaledSize: new google.maps.Size(36,36), 
+      }
+    });
+  }
+}
+
+function timeMarkerWithLabel(map){
+  const icon_url = "http://maps.google.com/mapfiles/kml/pal4/icon17.png";
+  if(points.length < 1) {
+    document.getElementById("map").innerHTML = "Could not generate the route/maps. Please contact LinkSmart for additional information.";
+    return;
+  }
+  let latlngbounds = new google.maps.LatLngBounds(); 
+  for(let i = 1; i< points.length -1; i++){
+    let latLng = new google.maps.LatLng(points[i].lat,points[i].lng)
+    let marker = new markerWithLabel.MarkerWithLabel({
+      position: latLng,
+      draggable: false,
+      clickable: false,
+      map:map,
+      labelContent: pingtime[i],
+      labelClass: "labels", // the CSS class for the label
+      labelStyle: { opacity: 0.75 },
+      icon: {
+         url: icon_url,
+         scaledSize: new google.maps.Size(14, 14),
+         labelOrigin: new google.maps.Point(14, 14),
+      },
+    });
+     latlngbounds.extend(latLng); 
+  }  
+  map.fitBounds(latlngbounds); 
+}
+
+function freeSnapAPI(){
+   let snappedPolyline = new google.maps.Polyline({
+     path: freeSnappedPoints,
+     strokeColor: '#05070a',
+     strokeWeight:4,
+     strokeOpacity: 0.9,
+   });
+   snappedPolyline.setMap(map);
+}
+
+function getFreeSnapPoints(){
+  if (new_points.length > 100){
+      let totalCalls = new_points.length/100;
+      let k = 0;
+      for (let m=0; m < totalCalls; m++){
+        let partArr = new_points.slice(k,k+100);
+        partArr = partArr.join(';');
+        $.get('http://router.project-osrm.org/match/v1/driving/'+partArr+'?tidy=true',
+          function(data){
+            resData = data['tracepoints'];
+            for(let b =0; b < resData.length; b++){
+              if (resData[b]){
+                locValue = resData[b]['location'];
+                newLoc = {'lat':locValue[1],'lng':locValue[0]};
+                freeSnappedPoints.push(newLoc);
+              }
+            }
+           freeSnapAPI();
+          }
+        )
+       k += 100 
+      }
+  }else{
+      new_points = new_points.join(';');
+      $.get('http://router.project-osrm.org/match/v1/driving/'+new_points+'?tidy=true',
+        function(data){
+          resData = data['tracepoints'];
+          for(let b =0; b < resData.length; b++){
+              if (resData[b]){
+                locValue = resData[b]['location'];
+                newLoc = {'lat':locValue[1],'lng':locValue[0]};
+                freeSnappedPoints.push(newLoc);
+              }
+          }
+          console.log(freeSnappedPoints);
+          freeSnapAPI();
+        }
+      )
+  }
+}
+
+</script>
+
+<script async defer  src="https://maps.googleapis.com/maps/api/js?key={{key}}&callback=initMap"></script>
+</body>
+</html>

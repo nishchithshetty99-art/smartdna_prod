@@ -1,0 +1,107 @@
+from django.conf.urls import url, include
+from django.contrib.auth.decorators import login_required
+from core import views
+from django.contrib import admin
+admin.autodiscover()
+
+urlpatterns = [
+    #APIs
+    url(r'^login$', views.login, name='login'),
+    url(r'^fetch$', views.fetch, name='fetch'),
+    url(r'^fetch_track_trace/$', views.fetch_track_trace, name='fetch_track_trace'),
+    url(r'^fetch_pre_packaging/$', views.fetch_pre_packaging, name='fetch_packaging'),
+    url(r'^pre_packaging_verification/$', views.pre_packaging_verification, name='pre packaging verification'),
+    url(r'^sms_fetch/$', views.sms_fetch, name='sms_fetch'),
+    url(r'^register/$', views.register, name='register'),
+    url(r'^json_register/$', views.json_register, name='json_register'),
+    url(r'^mv_register/$', views.mv_register, name='mv_register'),
+    url(r'^track_trace_register/$', views.track_trace_register, name='track_trace_register'),
+    url(r'^upload_image/$', views.upload_image, name='upload_image'),
+    url(r'^upload_postmortem_image/$', views.upload_postmortem_image, name='upload_postmortem_image'),
+    url(r'^anomaly_register/$', views.anomalyReg, name='anomaly_register'),
+    url(r'^otp_gen/$', views.otp_gen, name='otp_gen'),
+    url(r'^otp_match/$', views.otp_match, name='otp_match'),
+    url(r'^otp_resend/$', views.otp_resend, name='otp_resend'),
+    url(r'^scan_alert/$', views.mail_alert, name='mail_alert'),
+    url(r'^fetch_bestheight/$', views.fetchBh, name='fetch_best_height'),
+    url(r'^get_reg_image/(?P<asset_code>[-\w]+)/$', views.get_reg_image, name='get_reg_image'),
+    url(r'^bitmask_reg/$', views.bitmask_reg, name='bitmask_reg'),
+    #url(r'^verify_qr/(?P<company_name>[-\w]+)/(?P<asset_code>[-\w]+)/$', views.verify_qr, name='verify_qr'),
+    url(r'^verify_qr/(?P<company_name>[-\w]+)/(?P<asset_code>[-\w]+)/(?P<phonenumber>[-\w]+)/(?P<lat>\d+\.\d+)/(?P<lon>\d+\.\d+)/$',views.verify_qr,name="verify_qr"),
+    url(r'^verify_qr2/(?P<company_name>[-\w]+)/(?P<asset_code>[-\w]+)/$', views.verify_qr2, name='verify_qr2'),
+    url(r'^appless_verify/(?P<company_name>[-\w]+)/(?P<asset_code>[-\w]+)/$',views.appless_verify,name="appless_verify"),
+    url(r'^release_asset/$', views.release_asset, name='release_asset'),
+    url(r'^upload_reg_nums/$', login_required(views.upload_reg_nums), name='upload_reg_nums'),
+    url(r'^live_track/$', views.live_track, name='Live Tracking'),
+    url(r'^ntl_qrValue/$',views.ntl_iqrVal,name ='NTL QRvalue'),
+    #SNEHITH email otp
+    url(r'gen_emailOTP/$',views.Gen_email_otp,name="gen_emailOTP"),
+    url(r'gen_mobileOTP/$',views.Gen_mobile_otp,name="gen_mobileOTP"),
+    url(r'check_otp/$',views.otp_match,name="check_otp"),
+    url(r'^generate_captcha_image/$', views.generate_captcha_image, name='generate_captcha_image'),
+    #asset code getting
+    url(r'^get_parent_code/$',views.get_parent_code,name ='parent code'),
+    url(r'^ocr_reg/$',views.ocr_reg,name="OCR"),
+    url(r'^update_interval/$', login_required(views.update_interval), name='update_interval'),#Nis release update
+    url(r'^startGeneration/$', views.startGeneration, name='startGeneration'),
+    url(r'^download/zipfile/(?P<filename>[\w\-\.]+)/$', views.download_zipfile, name='download_zipfile'),
+    #Portal Views
+
+    url(r'^iqr_gen/$', login_required(views.iqr_gen), name='iqr_gen'),
+    url(r'^$', views.monitoring, name='monitoring'),
+    url(r'^audit_monitoring/$', login_required(views.audit_monitoring), name='audit_monitoring'),
+    url(r'^registration_monitoring/$', login_required(views.registration_monitoring), name='registration_monitoring'),
+    url(r'^scanAlert_monitoring/$', login_required(views.scanAlert_monitoring), name='scanAlert_monitoring'),
+    url(r'^anomaly_registrations/$', login_required(views.anomaly_registrations), name='anomaly_registrations'),
+    url(r'^nfc_monitoring/$', login_required(views.nfc_monitoring), name='nfc_monitoring'),
+    url(r'^detail_view_registration/(?P<code>\w{0,50})/', views.detail_view_registration, name='detail_view_registration'),
+    url(r'^detail_view_verification/(?P<id>\w{0,50})/', views.detail_view_verification, name='detail_view_verification'),
+    url(r'^monitoring/$', login_required(views.cmonitoring), name='cmonitoring'),
+    url(r'^scan_monitoring/$', login_required(views.scanmonitoring), name='scan_monitoring'),
+    url(r'^status/(?P<code>\w{0,50})/', views.asset_status, name='status'),
+    url(r'^orr_status/(?P<asset_code>\w{0,50})/', views.orr_status, name='orr_status'),
+    url(r'^postmortem_status/(?P<asset_code>\w{0,50})/', views.postmortem_status, name='postmortem_status'),
+    url(r'^support/$', login_required(views.support), name='support'),
+    url(r'^analytics/$', login_required(views.analytics), name='analytics'),
+    url(r'^dashboard/$', login_required(views.dashboard), name='dashboard'),
+    url(r'^batch_report/$', login_required(views.batch_report), name='batch_report'),
+    url(r'^settings/$', login_required(views.settings), name='settings'),
+    url(r'^settings_configure/$', login_required(views.settings_configure), name='settings_configure'),
+    url(r'^download_mediabook/$', login_required(views.download_mediabook), name='download_mediabook'),
+    url(r'^download_databook/$', login_required(views.download_workbook), name='download_databook'),
+    url(r'^live_chart_data/$', login_required(views.live_chart_data), name='live_chart_data'),
+    url(r'^update_product_details/$', login_required(views.update_product_details), name='update_product_details'),
+    url(r'^qr_batch_reg/$', login_required(views.qr_batch_reg), name='qr code registration'),
+    url(r'^data_analytics/$', login_required(views.data_analytics), name='data_analytics'),
+    url(r'^erp_sync/$', views.erp_sync_records, name='Sync Data'),
+    url(r'^add_region/$', login_required(views.add_region), name='Add Region'),
+    url(r'^remove_region/$', login_required(views.remove_region), name='Remove Region'),
+    url(r'^chart_data/$', login_required(views.update_chart_data), name='Update Chart Data'),
+    url(r'^logo_img/$', views.logo_img, name='logo_img'),
+    url(r'^reg_lock/$', login_required(views.reg_lock), name='Registration Lock'),
+    url(r'^pre_reg_lock/$', login_required(views.pre_reg_lock), name='Pre Packaging Registration Lock'),
+    url(r'^anomaly_read/$', login_required(views.anomaly_read), name='anomaly_read'),
+    url(r'^anomaly_blink/$', login_required(views.anomaly_blink), name='anomaly_blink'),
+    url(r'^iqr_re_reg/$', views.iqr_re_reg, name='IQR RE Reg'),
+    url(r'^pre_packaging_register/$', views.pre_packaging_register, name='Pre Packaging'),
+    url(r'^appless_verification/$', login_required(views.appless_verification), name='appless_verification'),
+    url(r'^appless_loyalty/$', views.appless_loyalty, name=' Loyalty Claim'),
+    url(r'^appless_num_update/$', views.appless_num_update, name='Appless Num Update'),
+    url(r'^get_whitelisted_phones/$', login_required(views.get_whitelisted_phones), name='get_whitelisted_phones'),
+    url(r'^upload_target_branch/$',login_required(views.upload_target_branch), name='upload_target_branch'),
+    url(r'^interlink_qr/$', login_required(views.interlink_qr), name='interlink_qr'),
+    url(r'^update_phonenumber/$', login_required(views.update_phonenumber), name='update_phonenumber'),
+    url(r'^release_interval/$', login_required(views.release_interval), name='release_interval'),#Nis release update
+    url(r'applessVerification/$',views.verificationApi,name="verificationApi"),
+
+    # Verification details
+    url(r'^verification_details/(?P<asset_code>[-\w]+)/$', views.verification_details, name='verification_details'),
+    url(r'^email_otp/$', views.email_otp, name='Email OTP'),
+    url(r'^redirect_2_alerts',views.redirect_2_alerts,name="alerts"),
+    url(r'^live_tracking_details/(?P<asset_code>[-\w]+)/$', views.live_tracking_details, name='Live tracking details'),
+
+    # Automation helpers
+    url(r'^repopulate_prepackaging/', views.repopulate_prepackaging, name='repopulate_prepackaging'),
+    #url(r'^alerts/',views.alerts, name='alerts'),
+
+]

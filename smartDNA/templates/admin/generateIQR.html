@@ -1,0 +1,381 @@
+{% extends "admin/base.html" %}
+{% load admin_static %}
+{% load i18n %}
+{% load suit_tags %}
+{% load smartdna_tags %}
+
+<head>
+  <title>{% block title %}{{'Import Data'}} | {{ 'ADMIN_NAME'|site_title}}{% endblock %}</title>
+  {% block extrahead %}
+  {% endblock %}
+  {# Additional CSS includes #}
+  {% block extrastyle %}
+  <link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}" media="all">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-7k+lv4Tt8LMb1FfVxbYl+5l11LbViyzJ9Hm9HO1hL5MEF7Im2lQ7sPaWz+cfn0BMy4G1I5BUClMs5i4U1gOZMQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    #generateIqrForm {
+      border: 1px solid #ccc;
+      padding: 20px;
+      border-radius: 5px;
+      margin: 0 auto;
+      /* max-width: 500px; */
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      text-align: center;
+    }
+
+
+    .labelText {
+      font-weight: bold;
+    }
+
+    /* Media queries for responsiveness */
+    @media (max-width: 600px) {
+      #generateIqrForm {
+        padding: 10px;
+      }
+    }
+
+    div.import_form {
+      /*background-color: #cdcdb1;*/
+      width: 380px;
+    }
+  </style>
+  {% endblock %}
+  {% block extrajs %}
+  <script type="text/javascript" src="{% static 'js/my_project.js' %}"></script>
+  {% endblock %}
+</head>
+
+<body>
+  {% block breadcrumbs %}
+  <ul class="breadcrumb">
+    <li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+      <span class="divider">&raquo;</span>
+    </li>
+    <li class="active">
+      {{ title }}
+    </li>
+  </ul>
+  {% endblock %}
+  <div id="content-main">
+    {% block content %}
+    {% if app_list %}
+    {% for app in app_list %}
+    <div class="module">
+      <table class="table-overview applist"
+        summary="{% blocktrans with name=app.name %}Models available in the {{ name }} application.{% endblocktrans %}">
+        <caption><a href="{{ app.app_url }}" class="section">{% trans app.name %}</a></caption>
+        {% for model in app.models %}
+        <tr>
+          <th scope="row">{{ model.name }}</th>
+          {% if model.admin_url %}
+          <td>
+            <a href="{{ model.admin_url }}" class="changelink icon">{% trans 'Change' %}</a>
+          </td>
+          {% else %}
+          <td>&nbsp;</td>
+          {% endif %}
+
+          {% if model.add_url %}
+          <td><a href="{{ model.add_url }}" class="addlink icon"><i class="icon-plus-sign icon-alpha75"></i>{% trans
+              'Add' %}
+            </a></td>
+          {% else %}
+          <td>&nbsp;</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+  <div style="padding:0;min-height:550px; " class="container-fluid">
+    <div style="display:flex; justify-content:space-around;">
+      <!-- FORM COMES HERE -->
+      <form id="generateIqrForm">
+        {% csrf_token %}
+        <h2><u>Non-Clonable QR Code generation</u></h2> </br>
+
+        <div id="formBody" style="display: flex;flex-direction: row;
+        width: 100%;
+        justify-content: space-evenly;">
+          <div id="inputSide" style="width: 50%;">
+            <div id="radioBtnGrp"
+              style="margin-bottom: 10%;display: flex;justify-content: space-evenly;font-weight: bold;">
+              <input type="radio" id="sequential" name='Option' value='sequential' checked
+                onclick="showDiv('sequentialDiv')"> Sequential
+              <input type="radio" id="nonsequential" name='Option' value='nonsequential'
+                onclick="showDiv('nonsequentialDiv')"> Non- Sequential
+            </div>
+
+            <div>
+              <label for="email" class="labelText">Email address:</label><br>
+              <input type="email" id="email" name="email" required placeholder="Enter a valid mail ID"><br>
+            </div>
+
+            <div id="sequentialDiv" style="display: none;">
+              <div id="sequential-fields">
+                <label for="startQR" class="labelText">Starting QR Value:</label>
+                <input type="number" id="startQR" name="startQR" min="1000"
+                  placeholder="QR Code Value (Number/Integer)"><br>
+                <label for="reelSize" class="labelText">Reel Size:</label>
+                <input type="number" id="reelSize" name="reelSize" placeholder="Reel Size"><br>
+                <label for="reelID" class="labelText">Reel ID:</label>
+                <input type="number" id="reelID" name="reelID" placeholder="Reel ID"><br>
+              </div>
+            </div>
+            <div id="nonsequentialDiv" style="display: none;">
+              <div id="nonsequential-fields">
+                <label for="qrColumn" class="labelText">QR Code Column:</label>
+                <input type="number" id="qrColumn" name="qrColumn" placeholder="QR Code Column (Starting from 1)"><br>
+                <label for="reelSizeN" class="labelText">Total Labels:</label>
+                <input type="number" id="reelSizeN" name="reelSizeN" placeholder="Reel Size"><br>
+                <label for="reelIdColumn" class="labelText">Reel ID Column:</label>
+                <input type="number" id="reelIdColumn" name="reelIdColumn" placeholder="Reel Id Column"><br>
+                <label for="excelFile" class="labelText">Excel File:</label>
+                <input type="file" id="excelFile" name="excelFile"><br>
+              </div>
+            </div>
+            <div id="spinner" style="display: none;">
+              <br><br>
+              <i class="fas fa-spinner fa-spin"></i> <b> Uploading Data...</b>
+            </div>
+            <span id="error-message" class="error" style="text-align: center;font-weight: bold;color: red;"></span><br>
+            <button type="submit" id="submitButton" onclick="checkData()">Submit</button>
+          </div>
+          <div id="templateSide" style="width: 50%;">
+            <div id="radioBtnGrp"
+              style="height: 100%; width: 100%;display: flex;flex-direction: column;    justify-content: space-around;">
+              <div style="display: flex;
+              flex-direction: row;
+              align-items: center;
+              justify-content: space-evenly;">
+                <label>
+                  <input type="radio" name="svg" value="default" checked>
+                  Default
+                  <img src="/media/img/default.png" alt="Default Image" width="50%" height="50%">
+                </label>
+                <label>
+                  <input type="radio" name="svg" value="imported">
+                  Imported
+                  <img src="/media/img/imported.png" alt="Imported Image" width="50%" height="50%">
+                </label>
+              </div>
+              <div style="display: flex;
+              flex-direction: row;
+              align-items: center;
+              justify-content: space-evenly;">
+                <label>
+                  <input type="radio" name="svg" value="domestic">
+                  Domestic
+                  <img src="/media/img/domestic.png" alt="Domestic Image" width="50%" height="50%">
+                </label>
+                <label>
+                  <input type="radio" name="svg" value="transition">
+                  Transition
+                  <img src="/media/img/transition.png" alt="Transition Image" width="50%" height="50%">
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+      <!-- FORM COMES HERE -->
+    </div>
+
+    <script>
+      var sessionID = null;
+      const qrForm = document.getElementById('generateIqrForm');
+      const startQRError = document.getElementById('error-message');
+
+      function generateSessionID() {
+        const timestamp = Date.now().toString(36); // Convert current time to base36 string
+        const randomStr = Math.random().toString(36).substring(2, 15); // Generate a random string
+        return timestamp + randomStr; // Combine timestamp and random string
+      }
+
+      window.onload = function () {
+        showDiv('sequentialDiv');
+        sessionID = generateSessionID();
+      }
+
+      function showDiv(id) {
+        document.getElementById(id).style.display = "block";
+        document.getElementById(id === "sequentialDiv" ? "nonsequentialDiv" : "sequentialDiv").style.display = "none";
+      }
+
+      function checkData() {
+        event.preventDefault();
+        // var isGenerating = {{ generating }};
+        // if (isGenerating) {
+        //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
+        //   return;
+        // }
+        const checkedRadioButton = document.querySelector('input[name="Option"]:checked');
+        const selectedOption = checkedRadioButton.value;
+        const svgRadioButton = document.querySelector('input[name="svg"]:checked');
+        const svgOption = svgRadioButton.value;
+        const emailId = document.getElementById('email').value;
+        
+        const formData = new FormData();
+        formData.append("sessionId", sessionID);
+        formData.append("email", emailId);
+        formData.append("svgType", svgOption);
+        if (selectedOption === "sequential") {
+          const startQR = document.getElementById("startQR").value;
+          const reelSize = document.getElementById("reelSize").value;
+          const reelID = document.getElementById("reelID").value;
+          if (!startQR || !reelSize || !reelID || !emailId) {
+            document.getElementById("error-message").textContent = "Please fill in all required fields";
+            document.getElementById("submitButton").disabled = false;
+            document.getElementById("spinner").style.display = "none";
+            return;
+          } else {
+            if (startQR.length < 4) {
+              console.log(startQR.length)
+              document.getElementById("error-message").textContent = "Please enter a minimum of 8 QR Code digit number";
+              document.getElementById("spinner").style.display = "none";
+              return;
+            }
+            if (reelSize == 0) {
+              document.getElementById("error-message").textContent = "Reel size cannot be 0!";
+              document.getElementById("submitButton").disabled = false;
+              document.getElementById("spinner").style.display = "none";
+              return;
+            }
+            if (reelID == 0) {
+              document.getElementById("error-message").textContent = "Reel size cannot be 0!";
+              document.getElementById("submitButton").disabled = false;
+              document.getElementById("spinner").style.display = "none";
+              return;
+            }
+            document.getElementById("error-message").textContent = "";
+            formData.append("Data", "Yes");
+            formData.append("startQR", document.getElementById("startQR").value);
+            formData.append("reelSize", document.getElementById("reelSize").value);
+            formData.append("reelID", document.getElementById("reelID").value);
+            document.getElementById("spinner").style.display = "block";
+            document.getElementById("submitButton").disabled = true;
+            // if (isGenerating) {
+            //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
+            //   window.location.reload();
+            //   return;
+            // }else{
+            uploadData(formData);
+            // }
+          }
+        } else if (selectedOption === "nonsequential") {
+          const excelFile = document.getElementById("excelFile").files[0];
+          const qrColumn = document.getElementById("qrColumn").value;
+          const reelSizeN = document.getElementById("reelSizeN").value;
+          const reelIdColumn = document.getElementById("reelIdColumn").value;
+          if (!excelFile || !qrColumn || !reelSizeN || !reelIdColumn || !emailId) {
+            document.getElementById("error-message").textContent = "Please fill in all required fields.";
+            document.getElementById("submitButton").disabled = false;
+            document.getElementById("spinner").style.display = "none";
+            return;
+          } else {
+            document.getElementById("error-message").textContent = "";
+            const allowedExtensions = ["xls", "xlsx"];
+            const fileExtension = excelFile.name.split(".").pop();
+            if (!allowedExtensions.includes(fileExtension)) {
+              document.getElementById("error-message").textContent = "Please select a valid excel file format!";
+              document.getElementById("submitButton").disabled = false;
+              document.getElementById("spinner").style.display = "none";
+              return;
+            } else {
+              document.getElementById("error-message").textContent = "";
+              formData.append("Data", "No");
+              formData.append("excelFile", document.getElementById("excelFile").files[0]);
+              formData.append("qrColumn", document.getElementById("qrColumn").value);
+              formData.append("reelSize", document.getElementById("reelSizeN").value);
+              formData.append("reelIdColumn", document.getElementById("reelIdColumn").value);
+              // if (isGenerating) {
+              //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
+              //   window.location.reload();
+              //   return;
+              // }else{
+              document.getElementById("spinner").style.display = "block";
+              document.getElementById("submitButton").disabled = true;
+              uploadData(formData);
+              // }
+            }
+          }
+        }
+
+      }
+
+      function uploadData(formData) {
+        fetch("/startGeneration/", {
+          method: 'POST',
+          headers: {
+            'Transfer-Encoding': 'chunked',
+            'Connection': 'keep-alive'
+          },
+          body: formData,
+        })
+          .then(response => response.json())
+          .then(result => {
+            console.log(result['startGen']);
+            if(result['startGen'] == false){
+              window.alert("QR code generation failed! Error: " + result['errorCode']);
+              document.getElementById("spinner").style.display = "none";
+              document.getElementById("submitButton").disabled = false;
+              reset();
+              return;
+            }
+            reset();
+            document.getElementById("spinner").style.display = "none";
+            document.getElementById("submitButton").disabled = false;
+            window.alert("QR Code Generation Started! Link will be shared for the QR codes in the given mail.");
+            // window.location.reload();
+          })
+          .catch(error => console.log('error', error));
+      }
+
+      function reset() {
+        window.location.reload();
+        document.getElementById("generateIqrForm").reset();
+      }
+    </script>
+
+    {% endblock %}
+    {% block footer_links %}
+    <p>{% last_login_details %}</p>
+    <!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+    {% endblock %}
+
+    {% block header_content %}
+    {{ block.super }}
+    <div class="header-content">
+      <!-- First icon column -->
+      {% if user.is_superuser %}
+      <!-- Second icon column -->
+      <div class="header-column icon">
+        <i class="icon-cog"></i>
+      </div>
+      <div class="header-column">
+        <a href="/settings/" class="grey">Settings</a>
+      </div>
+      {% endif %}
+    </div>
+    {% endblock %}
+
+    Footer branding name (center)
+    {% block footer_branding %}
+    <!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+    {% endblock %}
+
+
+    {# Footer copyright (right side)
+    {% block copyright %}
+    Copyright &copy; 2016-17 <a href="http://www.linksmartdna.com/" target="_blank">Linksmart Technologies</a><br>
+    sAMM <span>{% app_version %}</span>
+    {% endblock %}
+</body>

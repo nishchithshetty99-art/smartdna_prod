@@ -1,0 +1,214 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_static suit_tags %}
+{% load smartdna_tags %}
+{% block extrastyle %}{{ block.super }}
+    {#    <link rel="stylesheet" type="text/css" href="{% static "admin/css/login.css" %}" />#}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}?v=100" media="all">
+{% endblock %}
+{% block extrajs %}
+<script type="text/javascript" src="{% static 'js/logo.js' %}?v=3"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3/dist/js.cookie.min.js"></script>
+{% endblock %}
+
+{% block bodyclass %}login{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block content-left %}{% endblock %}
+
+{% block container %}
+
+    {% block content %}
+
+        {% if form.errors and not form.non_field_errors and not form.this_is_the_login_form.errors %}
+            <p class="errornote alert alert-error">
+                {% blocktrans count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktrans %}
+            </p>
+        {% endif %}
+
+        {% if form.non_field_errors or form.this_is_the_login_form.errors %}
+            {% for error in form.non_field_errors|add:form.this_is_the_login_form.errors %}
+                <p class="errornote alert alert-error">
+                    {{ error }}
+                </p>
+            {% endfor %}
+        {% endif %}
+	<div id='flex-class' style="height:80vh;display:flex;flex-direction:column;justify-content:space-around;align-items:center;">
+        <div id="login_img_Div"></div>
+        <div id="content-main" style="width:350px;" >
+            <h1><i class="icon-lock icon-white"></i> {{ 'ADMIN_NAME'|site_title }}</h1>
+
+            <form action="{{ app_path }}" method="post" id="login-form">
+		<div class="hide">
+		    {% csrf_token %}
+		</div>
+                <div class="form-row control-group{% if not form.this_is_the_login_form.errors and form.username.errors %} error{% endif %}">
+                    <label for="id_username" class="control-label required">
+			  {{ form.username.label }}:
+		    </label> 
+		    {{ form.username }}
+                    {% if not form.this_is_the_login_form.errors and form.username.errors %}
+		    <div class="help-block">
+		       {{ form.username.errors }}
+		    </div>
+		    {% endif %}
+                </div>
+                <div class="form-row control-group{% if not form.this_is_the_login_form.errors and form.password.errors %} error{% endif %}">
+                    <label for="id_password" class="control-label required">
+	              {% trans 'Password' %}:
+		    </label> 
+		    {{ form.password }}
+                    {% if not form.this_is_the_login_form.errors and form.password.errors %}
+		    <div class="help-block">
+			 {{ form.password.errors }}
+		    </div>
+		    {% endif %}
+
+                    <input type="hidden" name="this_is_the_login_form" value="1"/>
+                    <input type="hidden" name="next" value="/admin/"/>
+                </div>
+		<div class="form-row control-group" id="otp-div">
+                     <label class="control-label required">{% trans 'Email' %}</label>
+                     <input type="email" id="email_id"  name="email_id"  pattern="^([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$" value="" style="width:90%;"required/>
+                </div>
+		<div class="form-row control-group" id="otp-val">
+                     <label class="control-label required">OTP</label>
+		     <div id="otp_div" style="display:flex;justify-content:space-between;">
+		      <input type='text' name="otp" value="" id="otp_value" style="width:40%">
+		      <label id="check_otp" style="color:red;font-weight:bold;">OTP Not Verified</label>
+		     </div> 
+		     <label type="text" id="timer" style="font-wight:bold;"></label>
+		     <label id="error" style="color:red;font-weight:bold;text-align:center;"></label>
+		</div>
+
+                {% url 'admin_password_reset' as password_reset_url %}
+                {% if password_reset_url %}
+                    <div class="password-reset-link">
+                        <a href="{{ password_reset_url }}">{% trans 'Forgotten your password or username?' %}</a>
+                    </div>
+                {% endif %}
+                <div class="submit-row">
+		   <input type="submit" value="{% trans 'Log in' %}" class="btn btn-info" id="submit_button"/>
+		   <button type="button" id="otp_btn" style="background-color:#4c75f0;color:white;width:25%;border:none;padding:8px;border-radius:10px;font-weight:bold;" onclick="getOtp()">Get OTP</button>
+                </div>
+            </form>
+  
+            <script type="text/javascript">
+		var otp_login = {{ otp_enabled|yesno:"true,false" }};
+		console.log("OTP -"+otp_login);
+		if (otp_login == false){
+		  $("#otp-div").hide();
+		  $("#otp_btn").hide();
+		  $("#otp-val").hide();	
+		  $("#email_id").prop("disabled",true);
+                  $("#submit_button").show();
+                  $("#submit_button").attr("disabled",false);
+		}	
+                document.getElementById('id_username').focus();
+		if (otp_login == true){
+		  $("#otp-div").show();
+                  $("#otp_btn").show();
+                  $("#otp-val").show();
+                  $("#email_id").prop("disabled",false);
+                  $("#submit_button").hide();
+                  $("#submit_button").attr("disabled",true);
+		}
+		
+                  var otp_value = "";
+                  var otp = "";
+                  var email_verified = false;
+                  var x;
+                
+		  //$("#submit_button").hide();
+                  //$("#submit_button").attr("disabled",true); 
+
+                  $("#email_id").on("change keyup paste", function(){
+                      email_verified  = document.getElementById("email_id").validity.valid;
+                  });
+
+
+                  $("#otp_value").on("change keyup paste", function(){
+                     otp_value = document.getElementById("otp_value").value;
+                     if(otp_value.length == 4){
+		        if(otp == otp_value){
+			  $("#submit_button").show();
+			  $("#submit_button").attr("disabled",false);      
+			  $("#check_otp").html('OTP VERIFIED');
+			  $("#check_otp").css({"color":"green","font-weight":"bold",});      
+			  //document.forms["login-form"].submit();
+			  $("#otp_btn").hide();      
+			  document.getElementById("error").innerHTML =  "";      
+		        }else{
+		          document.getElementById("error").innerHTML =  "Incorrect OTP";
+		        }	       
+		     }			    
+                  });
+
+                  function getOtp(){
+		    if(email_verified == false){
+                      document.getElementById("error").innerHTML =  "Enter a Valid Email ID"; 			   
+                      return;    
+		    } 
+		    document.getElementById("error").innerHTML = "";	
+                    var email = document.getElementById("email_id").value;
+		    startTimer();
+		    document.getElementById('otp_btn').disabled = true;
+                    $('#otp_btn').css({"background-color":'#acb3c8'});			
+		    $.ajax({
+                      type:'POST',
+                      url:'/gen_emailOTP/',
+                      data:{'email':email},
+                      success: function(response){
+		        if(response != ""){
+			  var now = new Date();
+			  now.setTime(now.getTime() + (120* 1000));
+			  Cookies.set('value',response,{expires:now});      
+			  otp = Cookies.get('value');      
+		        }
+		        if(response == "Not OK"){
+                          document.getElementById("error").innerHTML =  "Failed to send Email!Check your mail Id.";
+			  document.getElementById("timer").innerHTML =  "";      
+			  clearInterval(x);
+			  document.getElementById('otp_btn').disabled = false;
+			  $('#otp_btn').css({"background-color":'#4c75f0'});      
+		        }
+		        if(response == "Invalid Domain"){
+		          document.getElementById("error").innerHTML = "Invalid Email ID.Use official comapany Email ID";
+			  document.getElementById("timer").innerHTML =  "";      
+			  clearInterval(x);
+                          document.getElementById('otp_btn').disabled = false;
+			  $('#otp_btn').css({"background-color":'#4c75f0'});      
+		        }	     
+                      }
+                    });	
+		 }     
+               
+                 function startTimer(){
+		   var now = new Date();      
+		   var futureDate = new Date(now.getTime() + 2*60000);      
+		   x = setInterval(function(){     
+	               var currentDate = new Date();
+	               var timediff = futureDate - currentDate;
+		       var minutes = Math.floor((timediff % (1000 * 60 * 60)) / (1000 * 60));
+                       var seconds = Math.floor((timediff % (1000 * 60)) / 1000);      
+	               document.getElementById("timer").innerHTML =  minutes + "m " + seconds + "s "; 		
+		       if (timediff<= 0){
+		          clearInterval(x);
+			  Cookies.remove('value');     
+			  otp = ""    
+		          document.getElementById("timer").innerHTML =  "OTP EXPIRED";
+			  document.getElementById('otp_btn').disabled = false;     
+		       }        
+	              },1000);
+	         }
+            </script>
+          </div>
+	</div>
+    {% endblock %}
+{% endblock %}

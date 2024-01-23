@@ -1,0 +1,765 @@
+{% extends "admin/base.html" %}
+{% load admin_static %}
+{% load i18n %}
+{% load suit_tags %}
+{% load smartdna_tags %}
+<head>
+<title>{% block title %}{{'Import Data'}} | {{ 'ADMIN_NAME'|site_title}}{% endblock %}</title>
+{% block extrahead %}
+{% endblock %}
+{# Additional CSS includes #}
+{% block extrastyle %}
+<link rel="stylesheet" type="text/css" href="{% static 'css/smartdna.css' %}" media="all">
+  
+<style>
+button {
+        display: inline-block;
+        background-color:#a7bebe;
+        border-radius: 10px;
+	border-color:#5f6868;
+        color: #eeeeee;
+        text-align: center;
+        font-size: 16px;
+	font-weight: bold;
+        padding: 5px;
+        width: 300px;
+        -webkit-transition: all 0.5s;
+        -moz-transition: all 0.5s;
+        -o-transition: all 0.5s;
+        transition: all 0.5s;
+        cursor: pointer;
+        margin: 5px;
+      }
+.flex-container {
+  display: flex;
+  flex-direction: row;
+  text-align: center;
+}
+.map-form{
+	font-size:20px;
+}
+.hidden {
+    display: none;
+}
+
+.google-visualization-table-td{
+  text-align:center !important;
+}
+.columnTitle {
+          font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+          font-size: 18px;
+          color:red;
+          background-color: #607A75
+      }
+.columnTitle2 {
+          font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+          font-size: 18px;
+          color:purple;
+          background-color: #607A75
+      }
+
+</style>	
+{% endblock %}
+{% block extrajs %}
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+{% endblock %}
+</head>
+<body>
+{% block breadcrumbs %}
+   <ul class="breadcrumb">
+   <li><a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+   <span class="divider">&raquo;</span>
+   </li>
+   <li class="active">
+   {{ title }}
+   </li>
+   </ul>
+{% endblock %}
+<div id="content-main"  style="width:100%;height:100%" >
+{% block content %}
+{% if app_list %}
+{% for app in app_list %}
+   <div class="module">
+      <table class="table-overview applist" summary="{% blocktrans with name=app.name %}Models available in the {{ name }} application.{% endblocktrans %}">
+      <caption><a href="{{ app.app_url }}" class="section">{% trans app.name %}</a></caption>
+      {% for model in app.models %}
+         <tr>
+            <th scope="row">{{ model.name }}</th>
+            {% if model.admin_url %}
+            <td>
+               <a href="{{ model.admin_url }}" class="changelink icon">{% trans 'Change' %}</a>
+            </td>
+            {% else %}
+            <td>&nbsp;</td>
+            {% endif %}
+            {% if model.add_url %}
+               <td><a href="{{ model.add_url }}" class="addlink icon"><i class="icon-plus-sign icon-alpha75"></i>{% trans 'Add' %}</a></td>
+            {% else %}
+               <td>&nbsp;</td>
+            {% endif %}
+         </tr>
+       {% endfor %}
+       </table>
+     </div>
+{% endfor %}
+{% endif %}
+</div>
+<div style="padding:0;min-height:100vh;" class="container-fluid ">
+   <div "style="width=100%;height:100vh" class ="flex-container" >
+      <section class="flex-item-left" style="width: 50%;height:100%">
+         <table align="center" style="width:100%">
+      	    <tr valign="top">
+               <td >
+		  {% if use_gmap %}
+		      <div id="quota_limit"  style="font-size:16px;color:red;">
+                        <img id ="img_1"  src ="/media/img/city.png" alt="City Map Image" width="700" height="800">
+			<img id ="img_2" class ="hidden"src ="/media/img/city2.png" alt="City Map Image" width="700" height="800">
+			<p id="expiry_text" style="font-size:bold;margin-top:24px;font-size:22px;line-height:1.6;">Daily Quota For Map Loading Exhausted- But Do not worry, Data Being Shown In Tabular Form.</p>
+			<p id ="api_text" class ="hidden"style="font-size:bold;margin-top:24px;font-size:22px;line-height:1.6;">Do not worry, Data Being Shown In Tabular Form.</p>
+		      </div>
+		      <div id="map_div" style="width:100%;height:80vh "></div>
+		  {% else %}
+		    <div id="map_message" style="font-size:16px;color:red;">
+		      <img id ="img_1" class=""src ="/media/img/city.png" alt="City Map Image" width="700" height="800">
+		      <img class="hidden" id ="img_2" src ="/media/img/city2.png" alt="City Map Image" width="700" height="800">
+		      <p style="font-size:bold;margin-top:24px;font-size:22px;line-height:1.6;">Geo Mapping Is Not Enabled In This Deployment, Contact Admin For Further Info.</p> 
+		    </div>
+		  {% endif %}
+               </td>
+     	    </tr>
+   	 </table>
+      </section>
+      <section class="flex-item-right" style="width: 50%;">
+         <div style="border-bottom:2px solid black;background-color: #a7bebe;">
+            <button  id="btn1"onclick="show('div1');">Analytics & Asset Flow Visualization</button>
+            <button  id="btn2"onclick="show('div2');">Supply Chain - Incidence Mapping</button>
+	 </div>
+         <div id="div1">
+            <div style="display:flex;flex-direction:column;width:100%;height:100vh;align-items:flex-start;">
+	       <section class="form" style="width:100%;">
+		  <h1 style="margin-bottom:15px;background-color:#a7bebe;color:white;">Asset Flow Visualization</h1>
+	          <p style="font-size:24px;margin-bottom:15px;">Please select country & state</p>
+		     <div style="margin-top:5px;margin-bottom:5px;">
+		        <span class = "map-form" for="country-names">Country:</span></br>
+		          <select name="country-names" id="c-names"multiple>
+        	            <option value="" >select a country</option>
+		          </select>
+		      </div>
+		      <div style="margin-top:5px;margin-bottom:5px;">
+			  <span class = "map-form" for="month-count">No.of Months:</span></br>
+                             <select name="month-count" id="m-count">
+                                <option value=""disabled selected>select No.of Months</option>
+		                <option value="1">1</option>
+		                <option value="3">3</option>
+		                <option value="6">6</option>
+		                <option value="12">12</option>
+                             </select>
+		      </div>
+		      <div style="margin-top:5px;margin-bottom:5px;">
+		          <span class = "map-form" for="state-names">State:</span></br>
+                          <select name="state-names" id="s-names">
+                             <option value=""disabled selected>select a state</option>
+                          </select>
+		      </div>
+                      <div style="margin-top:5px;margin-bottom:5px;">
+			  <span class = "map-form" for="sku-values">SKU:</span></br>
+                          <select name="sku-values" id="s-values">
+                            <option value=""disabled selected>select a sku</option>
+                          </select>
+                      </div>
+	       </section>
+	       <section style="width:100%;max-height:100%;">
+	          <div id="curve_chart" style="width: 100%; height:50vh"></div>
+	          <div id="sku_chart" style="width: 100%;"></div>
+	       </section>
+	 </div>
+      </div>		   
+      <div id="div2" class="hidden">
+          <h1 id="fst" style="margin-bottom:15px;background-color:#a7bebe;color:white;"><font color="black"> Incidence Mapping - Geo Visualization </br><font color="#f8070d">Tampered(s)<font color="black"> & <font color="purple">Duplicate(s)</font></h1>
+            <p style="font-size:24px;margin-bottom:15px;">Please select city</p>
+	    <div style="margin-top:5px;margin-bottom:5px;">
+                <span class = "map-form" for="city-names">City:</span></br>
+                <select name="city-names" id="city-names">
+                   <option value=""disabled selected>select a city</option>
+                </select>
+		</br>
+		<span class = "map-form" for="monthss">Month:</span></br>
+                <select name="monthss" id="m-val">
+                <option value=""disabled selected>select No.of Months</option>
+                <option value="1">1</option>
+                <option value="3">3</option>
+                <option value="6">6</option>
+                <option value="12">12</option>
+                </select>
+
+                <h1 id ="txt" class="hidden" style="color:black;">No <font color="red">Tampered <font color="black"> Or <font color="purple"> Duplicate <font color="black"> Found In This City For Selected Time Period</h1>
+		</br>
+		</br>
+		<div id="addr_div" style="margin-bottom:5px;font-size:20px;"></div>
+		<td style="width: 50%;">
+          <div id="table_div" class="hidden" ></div>
+          <div id="tamp_div" style="margin-bottom:80px;" class="" ></div>
+          <div id="dup_div" class="" ></div>
+
+        </td>
+         </div>
+      </div>
+    </section>
+</div>	
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script type="text/javascript">
+var DAILY_QUOTA = 0;
+var useGmap = {{use_gmap|yesno:"true,false"}};
+
+
+var api_expiry = false;
+function show(elementId) {
+    var v = document.getElementById(elementId);
+    if (elementId=='div1'){
+	    if(!useGmap){
+		     $("#img_2").hide()
+                    $("#img_1").show()
+	    }
+	    if(api_expiry)
+	    {   
+		     $('#div1').show()
+		    console.log("111 test")
+	$("#map_div").attr("disabled",true);
+            $("#map_div").hide();
+        $('#quota_limit').show();
+        $("#expiry_text").hide();
+        $('#api_text').show();
+		    $("#img_2").hide()
+		    $("#img_1").show()
+		    $('#btn1').css('background-color','#ffff' );
+           $('#btn1').css('color','#060404' )
+           $('#btn2').css('background-color','#a7bebe' );
+           $('#btn2').css('color','#ffff' )
+		     $('#div2').hide()
+		    
+disablefirstbutton();
+		    
+	    }
+	    else{
+
+	   $('#div1').show()
+	   $('#btn1').css('background-color','#ffff' );
+	   $('#btn1').css('color','#060404' )
+	   $('#btn2').css('background-color','#a7bebe' );
+           $('#btn2').css('color','#ffff' )
+	   $('#div2').hide()
+	   $('#addr_div').hide();
+	    if (DAILY_QUOTA){
+		    $('#img_1').show()
+		    $('#img_2').hide()
+	    }
+	   disablefirstbutton();
+	   drawFunc({{data|safe}},1,DAILY_QUOTA);
+	    }}
+else {
+	 if(!useGmap){
+                     $("#img_1").hide()
+                    $("#img_2").show()
+            }
+
+	 if(api_expiry)
+            {   
+		    $('#div2').show();
+		 $("#map_div").attr("disabled",true);
+                 $("#map_div").hide();
+                 $('#quota_limit').show();
+                 $("#expiry_text").hide();
+                 $("#img_2").show();
+		 $("#img_1").hide();
+                 $('#api_text').show();
+		    $('#btn1').css('background-color','#ffff' );
+           $('#btn1').css('color','#060404' )
+           $('#btn2').css('background-color','#a7bebe' );
+           $('#btn2').css('color','#ffff' )
+disablesecondbutton();
+		     $('#div1').hide();
+            }
+	else{
+
+	 $('#div2').show();
+	 $('#btn2').css('background-color','#ffff' );
+         $('#btn2').css('color','#060404' );
+         $('#btn1').css('background-color','#a7bebe' );
+         $('#btn1').css('color','#ffff' );
+         $('#div1').hide();
+	 disablesecondbutton();
+	 $('#fst').show();
+	 $('#txt').hide();
+	 $('#addr_div').show();
+	 if (DAILY_QUOTA){
+                    $('#img_2').show();
+                    $('#img_1').hide();
+            }
+
+	 drawFunc({{data_city|safe}},2,DAILY_QUOTA);
+   }
+}
+}
+//when map api is expired
+function gm_authFailure() {
+            $("#map_div").attr("disabled",true);
+            $("#map_div").hide();
+	$('#quota_limit').show();
+	$("#expiry_text").hide();
+	$('#api_text').show();
+	console.log("once");
+	api_expiry= true;
+};
+function disablefirstbutton() {
+    document.getElementById("btn1").disabled = true;
+    document.getElementById("btn2").disabled = false;
+}
+
+function disablesecondbutton() {
+    document.getElementById("btn2").disabled = true;
+    document.getElementById("btn1").disabled = false;
+}
+google.charts.load('current', {
+      'packages': ['table', 'map','corechart','bar'],
+	'mapsApiKey':"{{key}}",
+      });
+var state_data,map ;
+google.charts.setOnLoadCallback(function (){drawFunc({{data|safe}},1,false);});
+
+function drawFunc(drawData,va,daily_quota) {
+	console.log(drawData);
+DAILY_QUOTA = daily_quota;
+	if(DAILY_QUOTA){
+            $("#quota_limit").show();
+            $("#map_div").attr("disabled",true);
+            $("#map_div").hide();
+    	}
+	else{
+            $("#map_div").attr("disabled",false);
+            $("#map_div").show();
+            $("#quota_limit").hide();
+        }
+ 
+       if (DAILY_QUOTA ) {
+           $('#table_div').show();
+	   $("#map_div").attr('disabled',true);
+	   $("#expiry_text").show();
+	       $('#api_text').hide();
+        }
+	else{
+           $('#table_div').hide();
+        }
+
+    var geoData = google.visualization.arrayToDataTable(drawData);
+    var geoView = new google.visualization.DataView(geoData);
+    if (daily_quota ){
+      useGmap = false;
+    }
+    if(va==1){
+      geoView.setColumns([0, 1]);
+      if(useGmap){ 	    
+        map =new google.visualization.Map(document.getElementById('map_div'));
+        map.draw(geoView,options);
+      }
+      var geoChart = new google.visualization.DataView(geoData);
+      geoChart.setColumns([0, 1,2,3,4,5]);
+      var options = {
+        curveType: 'function',
+        legend: { position: 'bottom' },
+        colors: ['#293eff', '#097138','#f72b20','#5e0a0d','#e524f2'],
+	pointsVisible: true,
+	backgroundColor: '#eeefeb'
+      };
+      var chart = new google.visualization.LineChart(document.getElementById('curve_chart'));
+      chart.draw(geoChart, options);
+      google.visualization.events.addListener(chart, 'select',
+      function() {
+        var item = chart.getSelection();
+	if (item.length!=0){
+	  item = item[0];
+	  map.setSelection([{"row":item.row,"column":null}]);
+	}
+      });
+      if (useGmap ){
+          google.visualization.events.addListener(map, 'select',
+          function() {
+            var item = map.getSelection();
+            item = item[0];
+	    chart.setSelection([{"row":item.row,"column":1}]);
+         });
+      }
+    }else{
+	    var url = 'https://icons.iconarchive.com/icons/icons-land/vista-map-markers/48/';
+	    var options = {
+                   showTooltip: true,
+                   showInfoWindow: true,
+		   mapType: 'satellite',
+		   backgroundColor: '#E4E4E4',
+		   icons: {
+			   red:{
+			       normal:  'http://maps.google.com/mapfiles/ms/micons/red.png',
+			   },
+			   brown:{
+                               normal:  'http://maps.google.com/mapfiles/ms/micons/purple.png',
+                           },
+
+		   }
+        };
+
+       geoView.setColumns([0,1]);
+       if(useGmap ){
+	 map =new google.visualization.Map(document.getElementById('map_div'));
+         map.draw(geoData,options);	
+      google.visualization.events.addListener(map, 'select',
+        function() {
+          var items = map.getSelection();
+          items = items[0];
+	      var tmp_data = {{data_city|safe}};
+	      var lat_dt =tmp_data[items.row+1][0]
+	      var lon_dt = tmp_data[items.row+1][1]
+	      var addr = document.getElementById("addr_div");
+	      addr.innerHTML ='Geo-Location: '+ lat_dt+ ' ' +lon_dt;
+	      $('#add_div').show();       
+          });
+       }
+    }
+};
+function drawSku(drawData_sku) {
+	console.log("ashhhh");
+    var geoData_sku = google.visualization.arrayToDataTable(drawData_sku);
+    var geoChart_sku = new google.visualization.DataView(geoData_sku);
+    geoChart_sku.setColumns([0, 1,2,3]);
+    var options = {
+	    title :"Supply Chain Analytics",
+	    bar: {groupWidth: "95%"},
+	    legend: { position: "none" },
+	    hAxis: { textPosition: 'none' },
+	    backgroundColor: '#eeefeb'
+        };
+    var chart = new google.visualization.ColumnChart(document.getElementById('sku_chart'));
+    chart.draw(geoChart_sku, options);
+};
+
+        function drawTamp(drawDatas,div_id) {
+		console.log("hauuuuu");
+		console.log(div_id)
+    var geoDatas = google.visualization.arrayToDataTable(drawDatas);
+    var tables =new google.visualization.Table(document.getElementById(div_id));
+    var views= new google.visualization.DataView(geoDatas);
+    views.setColumns([0,1,2]);
+    var options = {
+        showRowNumber: false,
+        width: '100%',
+        height: '250px',
+        allowHtml: true,
+        cssClassNames: {headerRow:'columnTitle'},
+        colors:['blue','green'],
+    };
+    tables.draw(views,options);
+};
+
+        function drawDup(drawDatas,div_id) {
+
+    var geoDatas = google.visualization.arrayToDataTable(drawDatas);
+    var tables =new google.visualization.Table(document.getElementById(div_id));
+    var views= new google.visualization.DataView(geoDatas);
+    views.setColumns([0,1,2]);
+    var options = {
+        showRowNumber: false,
+        width: '100%',
+        height: '250px',
+        allowHtml: true,
+        cssClassNames: {headerRow:'columnTitle2'},
+        colors:['blue','green'],
+    };
+    tables.draw(views,options);
+};
+
+
+var  newStateSelect = document.getElementById("s-names");
+var  newSelect = document.getElementById("c-names");
+var newSkuSelect = document.getElementById("s-values");
+var newCitySelect =document.getElementById("city-names");
+for(element in {{country|safe}}){
+    var opt = document.createElement("option");
+    opt.value= {{country|safe}}[element];
+    opt.innerHTML = {{country|safe}}[element]; // whatever property it has then append it to the select element
+    newSelect.appendChild(opt);
+   }
+ for(element in {{sku|safe}}){
+         var opt = document.createElement("option");
+         opt.value= {{sku|safe}}[element];
+         opt.innerHTML = {{sku|safe}}[element]; // whatever property it has then append it to the select element
+         newSkuSelect.appendChild(opt);
+   }
+ for(element in {{city|safe}}){
+         var opt = document.createElement("option");
+         opt.value= {{city|safe}}[element];
+         opt.innerHTML = {{city|safe}}[element]; // whatever property it has then append it to the select element
+         newCitySelect.appendChild(opt);
+    }
+$(document).ready(function() {
+	 cityvalue=$('#city-names option:selected' ).val()
+         if(!cityvalue){
+           $('#m-val').prop('disabled',true);
+     }
+
+    var useGmap = {{use_gmap|yesno:"true,false"}};
+    var DL = {{daily_limit|yesno:"true,false"}};
+     var value='NA';
+     $("#expiry_text").hide();
+     $('#btn1').css('background-color','#ffff' );
+     $('#btn1').css('color','#060404' )
+     countryValue=$('#c-names option:selected' ).val()
+     if(!countryValue){
+           $('#m-count').prop('disabled',true);
+     }
+     $('#c-names').change(function(e){
+     $('#s-names').prop('selectedIndex',0);
+     $('#s-values').prop('selectedIndex',0);
+     $('#sku_chart').hide()
+     $('#curve_chart').show()
+     $('#s-names option:not(:first)').remove();
+     $('#s-values option:not(:first)').remove();
+     c_value = $(e.target).val();
+     if(c_value==''){
+	     $('#m-count').prop('disabled',true);
+	 drawFunc({{data|safe}},1,daily_limit);
+     }
+     else{
+         $('#m-count').prop('disabled',false);
+         $.ajax({
+                 type:'POST',
+                 url:'/dashboard/get_country_data/',
+                 data:{country:c_value},
+                 success: function(response){
+                 var jsres = JSON.parse(response);
+		 state_data =JSON.parse(jsres['modified_data']);
+        	 for(element in state_data){
+               	   var opt = document.createElement("option");
+                   opt.value= state_data[element][0];
+                   opt.innerHTML = state_data[element][0]; 
+	           if(state_data[element][0]=='State'){
+		       continue;
+	           }
+               	   newStateSelect.appendChild(opt);
+                   var sku_val =state_data[element][8];
+                   if (sku_val.length>0){
+	             for (key in sku_val){
+		          var ot = document.createElement("option");
+	                  ot.value= sku_val[key];
+	                  ot.innerHTML = sku_val[key];
+	                  newSkuSelect.appendChild(ot);
+	             }
+	           }
+                  }
+                  drawFunc(state_data,1,JSON.parse(jsres['daily_limit']));
+                  }
+          });
+     }
+     });
+$('#m-count').change(function(){
+    $('#s-names').prop('selectedIndex',0);
+    $('#s-names option:not(:first)').remove();
+    monthvalue=$('#m-count option:selected' ).val()
+    $.ajax({
+           type:'POST',
+           url:'/dashboard/get_country_data/',
+           data:{monthh:monthvalue,country:c_value},
+           success: function(response){
+           var jsres = JSON.parse(response);
+           state_data =JSON.parse(jsres['modified_data']);
+           for(element in state_data){
+           var opt = document.createElement("option");
+           opt.value= state_data[element][0];
+           opt.innerHTML = state_data[element][0]; // whatever property it has then append it to the select element
+           if(state_data[element][0]=='State'){
+               continue;
+           }
+           newStateSelect.appendChild(opt);
+           }
+           drawFunc(state_data,1,JSON.parse(jsres['daily_limit']));
+           }
+      });
+});
+
+$('#s-names').change(function(){
+	$('#s-values').prop('selectedIndex',0);
+	$('#s-values option:not(:first)').remove();
+        $('#sku_chart').hide()
+	$('#curve_chart').show()
+        value=$('#s-names option:selected' ).val()
+        const state = state_data.find(element =>element[0]==value)
+	var myval = state_data.indexOf(state);
+	var tmp_sku = state_data[myval][8];
+	for (key in tmp_sku){
+		var opt = document.createElement("option");
+		opt.value = tmp_sku[key];
+		opt.innerHTML = tmp_sku[key];
+		newSkuSelect.appendChild(opt);
+	}
+	if(useGmap){
+	  map.setSelection([{"row":myval-1,"column":null}]);
+        }
+});
+$('#s-values').change(function(){
+	if(value){
+		$('#sku_chart').css('height','60vh')
+		value_sku =$('#s-values option:selected').val()
+		$('#curve_chart').hide()
+		$('#sku_chart').show()
+		$.ajax({
+                       type:'POST',
+                       url:'/dashboard/get_sku/',
+                       data:{'p_det':value_sku,'state':value},
+                       success: function(response){
+                       var jsres_sku= JSON.parse(response);
+		       var data = JSON.parse(jsres_sku['mod_dat'])
+		       drawSku(data)
+                       }
+                });
+	}
+	else{
+		value_sku =$('#s-values option:selected').val()
+                $('#curve_chart').hide()
+                $('#sku_chart').show()
+                $.ajax({
+                      type:'POST',
+                      url:'/dashboard/get_sku/',
+                      data:{'p_det':value_sku},
+                      success: function(response){
+                           var jsres_sku= JSON.parse(response);
+			   var data = JSON.parse(jsres_sku['mod_dat'])
+                           drawSku(data)
+                      }
+                });
+	}
+});
+$('#city-names').change(function(){
+
+	cityvalue=$('#city-names option:selected' ).val()
+	 if(!cityvalue){
+           $('#m-val').prop('disabled',true);
+     }
+	else{
+		$('#m-val').prop('disabled',false);
+
+        $.ajax({
+               type:'POST',
+               url:'/dashboard/get_action/',
+               data:{city:cityvalue},
+               success: function(response){
+               var jsres = JSON.parse(response);
+               city_data =JSON.parse(jsres['mod_data']);
+		       duplicate_data =JSON.parse(jsres['dup_data']);
+               tampered_data = JSON.parse(jsres['tamp_data']);
+	       if(city_data.length > 1){
+		       $('#fst').show();
+		       $('#txt').hide();
+		       $('#addr_div').show();
+	       }
+
+	       else{
+		  $('#txt').show();
+		  $('#addr_div').hide();
+	       }
+               for(element in city_data){
+                     var opt = document.createElement("option");
+                     opt.value= city_data[element][0];
+                     opt.innerHTML = city_data[element][0]; // whatever property it has then append it to the select element
+                     if(city_data[element][0]=='City'){
+                          continue;
+                     }
+              }
+              drawFunc(city_data,2,JSON.parse(jsres['daily_limit']));
+		       if(duplicate_data.length>1){
+		       drawDup(duplicate_data,'dup_div');
+			       $('#dup_div').show();
+		       }
+		       else{
+			       $('#dup_div').hide();
+		       }
+		       if(tampered_data.length>1){
+                   drawTamp(tampered_data,'tamp_div');
+			        $('#tamp_div').show();
+		       }
+		       else{
+			       $('#tamp_div').hide();
+		       }}
+       });
+	}
+});
+$('#m-val').change(function(){
+    monthval=$('#m-val option:selected' ).val()
+    $.ajax({
+           type:'POST',
+           url:'/dashboard/get_action/',
+           data:{month:monthval,city:cityvalue},
+           success: function(response){
+		   console.log(response);
+           var jsres = JSON.parse(response);
+           city_data =JSON.parse(jsres['mod_data']);
+		   duplicate_data =JSON.parse(jsres['dup_data']);
+           tampered_data = JSON.parse(jsres['tamp_data']);
+           drawFunc(city_data,2,JSON.parse(jsres['daily_limit']));
+		   if(duplicate_data.length>1){
+                       drawDup(duplicate_data,'dup_div');
+			   $('#dup_div').show();
+                       }
+		   else{
+			 $('#dup_div').hide();
+		   }
+		   if(tampered_data.length>1){
+                   drawTamp(tampered_data,'tamp_div');
+			   $('#tamp_div').show();
+                       }
+		   else{
+			   $('#tamp_div').hide();
+		   }
+
+           }
+      });
+});
+
+});
+                
+</script>
+{% endblock %}
+{% block footer_links %}
+ <p>{% last_login_details %}</p>
+<!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+{% endblock %}
+
+{% block header_content %}
+{{ block.super }}
+<div class="header-content">
+	<!-- First icon column -->
+        {% if user.is_superuser %}
+        <!-- Second icon column -->
+         <div class="header-column icon">
+                <i class="icon-cog"></i>
+         </div>
+         <div class="header-column">
+                <a href="/settings/" class="grey">Settings</a>
+         </div>
+        {% endif %}
+</div>
+{% endblock %}
+
+Footer branding name (center)
+{% block footer_branding %}
+<!--<a href="/docs/" class="icon"><i class="icon-question-sign"></i>Documentation</a>-->
+{% endblock %}
+
+
+{# Footer copyright (right side)
+{% block copyright %}
+Copyright &copy; 2016-17 <a href="http://www.linksmartdna.com/" target="_blank">Linksmart Technologies</a><br>
+sAMM <span>{% app_version %}</span>
+{% endblock %}
+</body>
+
+

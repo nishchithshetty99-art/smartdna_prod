@@ -7465,14 +7465,16 @@ def startGeneration(request):
             sessionId = request.POST.get('sessionId', None)
             svgType = request.POST.get('svgType', "default")
             email = request.POST.get('email',None)
+            labelSize = request.POST.get('labelSize',None)
                         
             response = {"startGen": True}
             if sequential == "Yes":
                 print("Sequential QR")
                 startQr = int(request.POST.get('startQR', None))
                 reelSize = int(request.POST.get('reelSize', None))
-                reelId = int(request.POST.get('reelID', None))
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"reelId":reelId,"generating":"No","email":email}
+                #reelId = request.POST.get('reelID', None)
+                totalLabels = int(request.POST.get('totalLabels', None))
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"generating":"No","email":email,"totalLabels":totalLabels,"labelSize":labelSize}
                 
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None
@@ -7492,13 +7494,14 @@ def startGeneration(request):
                 qrColumn = int(request.POST.get('qrColumn', None))
                 reelSize = int(request.POST.get('reelSize', None))
                 reelIdColumn = int(request.POST.get('reelIdColumn', None))
+                totalLabels = int(request.POST.get('totalLabels', None))
                 filePath = writeExcel(excelFile)
-                checkData = check_excel(filePath,qrColumn,reelIdColumn,reelSize)
+                checkData = check_excel(filePath,qrColumn,reelIdColumn,totalLabels)
                 print("DATA CHECK " + checkData)
                 if not checkData == "Valid Excel":
                     return JsonResponse({"startGen": False,"errorCode":checkData})
                 print(excelFile)
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email}
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email,"labelSize":labelSize}
                 # addJsonData(json_string)
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None
@@ -7533,3 +7536,43 @@ def download_zipfile(request, filename):
     response = HttpResponse(zip_file, content_type='application/force-download')
     response['Content-Disposition'] = 'attachment; filename='+fileName
     return response
+
+@csrf_exempt
+def eventRegistration(request):
+    import random
+    import smtplib
+    from email.message import EmailMessage
+    from core.models import Session_tracking
+    from datetime import datetime, timedelta
+    from django.conf import settings
+    email = ""
+    domain_names =""
+    otp = random.randint(1000, 9999)
+    otp = str(otp)
+    email_host = settings.EMAIL_HOST
+    email_port = settings.EMAIL_PORT
+
+    if request.method == "POST":
+        email = request.POST.get("email","none")
+        current_email = email
+        s = smtplib.SMTP(email_host ,email_port)
+        s.starttls()
+        s.login(settings.EMAIL_HOST_USER,settings.EMAIL_HOST_PASSWORD)
+        msg = EmailMessage()
+        msg['From'] = settings.EMAIL_HOST_USER
+        msg['To'] = email
+        msg['Subject'] = "OTP - One Time Password smartDNA Login"
+        message_content = " Your One-Time-Password is :" + otp
+        msg.set_content(message_content)
+        request.session["email"] = email
+        request.session["value"] = otp
+        try:
+            s.send_message(msg)
+            print("OTP sent successfully",otp)
+            s.quit()
+            return HttpResponse(otp)
+        except Exception as e:
+            print ("OTP MAIL ERROR :", e)
+            return HttpResponse("Not OK")
+        else:
+            return HttpResponse("Invalid Domain")

@@ -9,6 +9,7 @@ urlpatterns = [
     url(r'', include('smartDNA.core.urls')),
     url(r'^dashboard/', include('smartDNA.analytics.urls')),
     url(r'^admin/', include(admin.site.urls)),
+    url(r'^event/',include('smartDNA.event.urls')),
     url(r'^media/(?P<path>.*)$', serve, {
         'document_root': settings.MEDIA_ROOT,
     }),

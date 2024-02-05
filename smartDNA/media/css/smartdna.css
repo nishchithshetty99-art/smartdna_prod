@@ -624,8 +624,9 @@ margin-left: 3%;
     float:right;
 }
 
-#reglock{
-	position: absolute;
-	right: 0px;
-	top: 14px;
+#reglock {
+  margin-left: 80%;
+  /* position: absolute;
+  right: 0px;
+  top: 14px; */
 }

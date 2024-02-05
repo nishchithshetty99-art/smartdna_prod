@@ -163,6 +163,7 @@
     }
   });
 });
+
   // Event handler for #otp_value
   $("#m_otp_value").on("change keyup paste", function() {
     var m_otp_value = document.getElementById("m_otp_value").value;
@@ -378,6 +379,7 @@ function getOtp(){
 
 
 }
+
 function startTimer() {
               var now = new Date();
               var futureDate = new Date(now.getTime() + 2*60000);
@@ -398,6 +400,7 @@ function startTimer() {
                        }
                       },1000);
                  }
+                 
 </script>
 
         </div>

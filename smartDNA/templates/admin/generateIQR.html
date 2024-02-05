@@ -44,6 +44,30 @@
       /*background-color: #cdcdb1;*/
       width: 380px;
     }
+
+    /* Style for the button */
+    .rounded-button {
+      padding: 10px 20px;
+      /* Adjust padding as needed */
+      border-radius: 10px;
+      /* Adjust the border-radius to control corner roundness */
+      background-color: #0a890a;
+      /* Use the color code or name for green */
+      color: #ffffff;
+      /* Text color */
+      border: none;
+      /* Remove default button border */
+      cursor: pointer;
+      /* Change cursor on hover */
+      font-weight: bold;
+      font-size: large;
+    }
+
+    /* Optional: Add hover effect */
+    .rounded-button:hover {
+      background-color: #008000;
+      /* Change the background color on hover */
+    }
   </style>
   {% endblock %}
   {% block extrajs %}
@@ -95,28 +119,47 @@
     {% endfor %}
     {% endif %}
   </div>
-  <div style="padding:0;min-height:550px; " class="container-fluid">
+  <div style="padding:0;height: 100vh; " class="container-fluid">
     <div style="display:flex; justify-content:space-around;">
       <!-- FORM COMES HERE -->
       <form id="generateIqrForm">
         {% csrf_token %}
-        <h2><u>Non-Clonable QR Code generation</u></h2> </br>
-
+        <h1><u>Non-clonable QR Code Generation</u></h1> </br>
         <div id="formBody" style="display: flex;flex-direction: row;
         width: 100%;
         justify-content: space-evenly;">
           <div id="inputSide" style="width: 50%;">
-            <div id="radioBtnGrp"
-              style="margin-bottom: 10%;display: flex;justify-content: space-evenly;font-weight: bold;">
-              <input type="radio" id="sequential" name='Option' value='sequential' checked
-                onclick="showDiv('sequentialDiv')"> Sequential
-              <input type="radio" id="nonsequential" name='Option' value='nonsequential'
-                onclick="showDiv('nonsequentialDiv')"> Non- Sequential
+            <h3><u>Select the type of QR Code Data</u></h3>
+
+            <div id="radioBtnGrp" style="display: flex;justify-content: space-evenly;font-weight: bold;">
+              <label for="sequential" style="font-weight: bold;font-size: larger;">
+                <input type="radio" id="sequential" name='qrOption' value='sequential' checked
+                  onclick="showDiv('sequentialDiv')"> Sequential
+              </label>
+              <label for="nonsequential" style="font-weight: bold;font-size: larger;">
+                <input type="radio" id="nonsequential" name='qrOption' value='nonsequential'
+                  onclick="showDiv('nonsequentialDiv')"> Non-sequential
+              </label>
             </div>
 
+            </br>
+
+            <h3><u>Select the label size</u></h3>
+
+            <div id="radioBtnGrp" style="display: flex;justify-content: space-evenly;font-weight: bold;">
+              <label for="10mm" style="font-weight: bold;font-size: larger;">
+                <input type="radio" id="10mm" name='labelSize' value='10mm' checked> 10mm
+              </label>
+              <label for="15mm" style="font-weight: bold;font-size: larger;">
+                <input type="radio" id="15mm" name='labelSize' value='15mm'> 15mm
+              </label>
+            </div>
+
+            </br>
+
             <div>
-              <label for="email" class="labelText">Email address:</label><br>
-              <input type="email" id="email" name="email" required placeholder="Enter a valid mail ID"><br>
+              <label for="email" class="labelText">Email address:</label>
+              <input type="email" id="email" name="email" required placeholder="Enter a valid mail ID">
             </div>
 
             <div id="sequentialDiv" style="display: none;">
@@ -124,20 +167,27 @@
                 <label for="startQR" class="labelText">Starting QR Value:</label>
                 <input type="number" id="startQR" name="startQR" min="1000"
                   placeholder="QR Code Value (Number/Integer)"><br>
+                <!--<label for="reelID" class="labelText">Reel ID:</label>
+			<input type="text" id="reelID" name="reelID" placeholder="Reel ID"><br> -->
                 <label for="reelSize" class="labelText">Reel Size:</label>
-                <input type="number" id="reelSize" name="reelSize" placeholder="Reel Size"><br>
-                <label for="reelID" class="labelText">Reel ID:</label>
-                <input type="number" id="reelID" name="reelID" placeholder="Reel ID"><br>
+                <input type="number" id="reelSize" name="reelSize" placeholder="Reel Size" min="1"><br>
+                <label for="totalLabels" class="labelText">Total Labels :</label>
+                <input type="number" id="totalLabels" name="totalLabels" placeholder="Total No. of Labels in Excel"
+                  min="1"><br>
               </div>
             </div>
             <div id="nonsequentialDiv" style="display: none;">
               <div id="nonsequential-fields">
                 <label for="qrColumn" class="labelText">QR Code Column:</label>
-                <input type="number" id="qrColumn" name="qrColumn" placeholder="QR Code Column (Starting from 1)"><br>
-                <label for="reelSizeN" class="labelText">Total Labels:</label>
-                <input type="number" id="reelSizeN" name="reelSizeN" placeholder="Reel Size"><br>
+                <input type="number" id="qrColumn" name="qrColumn" placeholder="QR Code Column (Starting from 1)"
+                  min="1"><br>
                 <label for="reelIdColumn" class="labelText">Reel ID Column:</label>
-                <input type="number" id="reelIdColumn" name="reelIdColumn" placeholder="Reel Id Column"><br>
+                <input type="number" id="reelIdColumn" name="reelIdColumn" placeholder="Reel Id Column" min="1"><br>
+                <label for="reelSizeN" class="labelText">Reel Size:</label>
+                <input type="number" id="reelSizeN" name="reelSizeN" placeholder="Reel Size" min="1"><br>
+                <label for="totalLabels" class="labelText">Total Labels :</label>
+                <input type="number" id="totalLabels" name="totalLabels" placeholder="Total No. of Labels in Excel"
+                  min="1"><br>
                 <label for="excelFile" class="labelText">Excel File:</label>
                 <input type="file" id="excelFile" name="excelFile"><br>
               </div>
@@ -147,7 +197,7 @@
               <i class="fas fa-spinner fa-spin"></i> <b> Uploading Data...</b>
             </div>
             <span id="error-message" class="error" style="text-align: center;font-weight: bold;color: red;"></span><br>
-            <button type="submit" id="submitButton" onclick="checkData()">Submit</button>
+            <button type="submit" id="submitButton" onclick="checkData()" class="rounded-button">Submit</button>
           </div>
           <div id="templateSide" style="width: 50%;">
             <div id="radioBtnGrp"
@@ -156,30 +206,30 @@
               flex-direction: row;
               align-items: center;
               justify-content: space-evenly;">
-                <label>
+                <label style="display: flex;flex-direction: column;align-items: center;">
+                  <img src="/media/img/default.png" alt="Default Image" width="25%">
                   <input type="radio" name="svg" value="default" checked>
                   Default
-                  <img src="/media/img/default.png" alt="Default Image" width="50%" height="50%">
                 </label>
-                <label>
+                <label style="display: flex;flex-direction: column;align-items: center;">
+                  <img src="/media/img/imported.png" alt="Imported Image" width="25%">
                   <input type="radio" name="svg" value="imported">
                   Imported
-                  <img src="/media/img/imported.png" alt="Imported Image" width="50%" height="50%">
                 </label>
               </div>
               <div style="display: flex;
               flex-direction: row;
               align-items: center;
               justify-content: space-evenly;">
-                <label>
+                <label style="display: flex;flex-direction: column;align-items: center;">
+                  <img src="/media/img/domestic.png" alt="Domestic Image" width="25%">
                   <input type="radio" name="svg" value="domestic">
                   Domestic
-                  <img src="/media/img/domestic.png" alt="Domestic Image" width="50%" height="50%">
                 </label>
-                <label>
+                <label style="display: flex;flex-direction: column;align-items: center;">
+                  <img src="/media/img/transition.png" alt="Transition Image" width="25%">
                   <input type="radio" name="svg" value="transition">
                   Transition
-                  <img src="/media/img/transition.png" alt="Transition Image" width="50%" height="50%">
                 </label>
               </div>
             </div>
@@ -212,34 +262,91 @@
 
       function checkData() {
         event.preventDefault();
-        // var isGenerating = {{ generating }};
-        // if (isGenerating) {
-        //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
-        //   return;
-        // }
-        const checkedRadioButton = document.querySelector('input[name="Option"]:checked');
-        const selectedOption = checkedRadioButton.value;
+        const emptyFields = [];
+        const qrCodeSelection = document.querySelector('input[name="qrOption"]:checked');
+        const qrCodeType = qrCodeSelection.value;
         const svgRadioButton = document.querySelector('input[name="svg"]:checked');
         const svgOption = svgRadioButton.value;
         const emailId = document.getElementById('email').value;
-        
+
+        const qrCodeSizeSelection = document.querySelector('input[name="labelSize"]:checked');
+        const qrCodeSize = qrCodeSizeSelection.value;
+
         const formData = new FormData();
         formData.append("sessionId", sessionID);
         formData.append("email", emailId);
         formData.append("svgType", svgOption);
-        if (selectedOption === "sequential") {
+        console.warn(qrCodeSize);
+
+        if(qrCodeSize == '10mm'){
+          formData.append("labelSize", qrCodeSize);
+        }else{
+          formData.append("labelSize", qrCodeSize);
+        }
+
+        if (qrCodeType === "sequential") {
           const startQR = document.getElementById("startQR").value;
           const reelSize = document.getElementById("reelSize").value;
-          const reelID = document.getElementById("reelID").value;
-          if (!startQR || !reelSize || !reelID || !emailId) {
-            document.getElementById("error-message").textContent = "Please fill in all required fields";
+          //const reelID = document.getElementById("reelID").value;
+          const totalLabels = document.getElementById("totalLabels").value;
+
+          if (!startQR) {
+            emptyFields.push("startQR");
+          } else {
+            document.getElementById("startQR").style.border = "";
+          }
+
+          if (!reelSize || reelSize <= 0) {
+            emptyFields.push("reelSize");
+          } else {
+            document.getElementById("reelSize").style.border = "";
+          }
+
+          /*if (!reelID) {
+            emptyFields.push("reelID");
+          } else {
+            document.getElementById("reelID").style.border = "";
+          }*/
+
+          if (!emailId) {
+            emptyFields.push("email");
+          } else {
+            document.getElementById("email").style.border = "";
+          }
+
+          if (!totalLabels) {
+            emptyFields.push("totalLabels");
+          } else {
+            document.getElementById("totalLabels").style.border = "";
+          }
+
+
+          if (emptyFields.length > 0) {
+            console.log("RS " + reelSize);
+            // if (reelSize <= 0 && reelSize != "") {
+            //   document.getElementById("error-message").textContent = "Reel Size must be greated than 0!";
+            // } else {
+            document.getElementById("error-message").textContent = "Please fill in all required fields correctly.";
+            // }
             document.getElementById("submitButton").disabled = false;
             document.getElementById("spinner").style.display = "none";
+            emptyFields.forEach(fieldId => {
+              document.getElementById(fieldId).style.border = "2px solid red";
+            });
             return;
-          } else {
+          }
+
+          // if (!startQR || !reelSize || !reelID || !emailId || reelSize <= 0) {
+          //   document.getElementById("error-message").textContent = "Please fill in all required fields correctly";
+          //   document.getElementById("submitButton").disabled = false;
+          //   document.getElementById("spinner").style.display = "none";
+          //   return;
+          // }
+
+          else {
             if (startQR.length < 4) {
               console.log(startQR.length)
-              document.getElementById("error-message").textContent = "Please enter a minimum of 8 QR Code digit number";
+              document.getElementById("error-message").textContent = "Please enter a minimum of 4 QR Code digit number";
               document.getElementById("spinner").style.display = "none";
               return;
             }
@@ -249,38 +356,100 @@
               document.getElementById("spinner").style.display = "none";
               return;
             }
-            if (reelID == 0) {
+
+            /*if (reelID == 0) {
               document.getElementById("error-message").textContent = "Reel size cannot be 0!";
               document.getElementById("submitButton").disabled = false;
               document.getElementById("spinner").style.display = "none";
               return;
+            }*/
+
+            if (totalLabels == 0) {
+              document.getElementById("error-message").textContent = "Total No. of labels  cannot be 0!";
+              document.getElementById("submitButton").disabled = false;
+              document.getElementById("spinner").style.display = "none";
+              return;
             }
+
+
+            if (totalLabels < reelSize) {
+              document.getElementById("error-message").textContent = "Total No. of labels should be greater than Reel Size!";
+              document.getElementById("submitButton").disabled = false;
+              document.getElementById("spinner").style.display = "none";
+              return;
+            }
+
+
             document.getElementById("error-message").textContent = "";
             formData.append("Data", "Yes");
             formData.append("startQR", document.getElementById("startQR").value);
             formData.append("reelSize", document.getElementById("reelSize").value);
-            formData.append("reelID", document.getElementById("reelID").value);
+            //formData.append("reelID", document.getElementById("reelID").value);
+            formData.append("totalLabels", document.getElementById("totalLabels").value);
             document.getElementById("spinner").style.display = "block";
             document.getElementById("submitButton").disabled = true;
-            // if (isGenerating) {
-            //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
-            //   window.location.reload();
-            //   return;
-            // }else{
             uploadData(formData);
-            // }
           }
-        } else if (selectedOption === "nonsequential") {
+        } else if (qrCodeType === "nonsequential") {
           const excelFile = document.getElementById("excelFile").files[0];
           const qrColumn = document.getElementById("qrColumn").value;
           const reelSizeN = document.getElementById("reelSizeN").value;
           const reelIdColumn = document.getElementById("reelIdColumn").value;
-          if (!excelFile || !qrColumn || !reelSizeN || !reelIdColumn || !emailId) {
-            document.getElementById("error-message").textContent = "Please fill in all required fields.";
+          const totalLabels = document.getElementById("totalLabelsN").value;
+
+          if (!emailId) {
+            emptyFields.push("email");
+          } else {
+            document.getElementById("email").style.border = "";
+          }
+
+          if (!excelFile) {
+            emptyFields.push("excelFile");
+          } else {
+            document.getElementById("excelFile").style.border = "";
+          }
+
+          if (!qrColumn || qrColumn < 0) {
+            emptyFields.push("qrColumn");
+          } else {
+            document.getElementById("qrColumn").style.border = "";
+          }
+
+          if (!reelSizeN || reelSizeN <= 0) {
+            emptyFields.push("reelSizeN");
+          } else {
+            document.getElementById("reelSizeN").style.border = "";
+          }
+
+          if (!reelIdColumn || reelIdColumn < 0) {
+            emptyFields.push("reelIdColumn");
+          } else {
+            document.getElementById("reelIdColumn").style.border = "";
+          }
+
+          if (emptyFields.length > 0) {
+            console.log("QR COl " + qrColumn != "");
+            // if (reelSizeN <= 0 || qrColumn < 0 || reelIdColumn < 0 || reelSizeN != "" || qrColumn!="" || reelIdColumn != "" ) {
+            //   document.getElementById("error-message").textContent = "Column number must be greated than 0!";
+            // }else{
+            document.getElementById("error-message").textContent = "Please fill in all required fields correctly.";
+            // }
             document.getElementById("submitButton").disabled = false;
             document.getElementById("spinner").style.display = "none";
+            emptyFields.forEach(fieldId => {
+              document.getElementById(fieldId).style.border = "2px solid red";
+            });
             return;
-          } else {
+          }
+
+          // if (!excelFile || !qrColumn || !reelSizeN || !reelIdColumn || !emailId || reelSizeN < 0 || qrColumn < 0 || reelIdColumn < 0) {
+          //   document.getElementById("error-message").textContent = "Please fill in all required fields correctly.";
+          //   document.getElementById("submitButton").disabled = false;
+          //   document.getElementById("spinner").style.display = "none";
+          //   return;
+          // }
+
+          else {
             document.getElementById("error-message").textContent = "";
             const allowedExtensions = ["xls", "xlsx"];
             const fileExtension = excelFile.name.split(".").pop();
@@ -296,15 +465,10 @@
               formData.append("qrColumn", document.getElementById("qrColumn").value);
               formData.append("reelSize", document.getElementById("reelSizeN").value);
               formData.append("reelIdColumn", document.getElementById("reelIdColumn").value);
-              // if (isGenerating) {
-              //   document.getElementById("error-message").textContent = "QR Code is already Generating! Please try again after sometime";
-              //   window.location.reload();
-              //   return;
-              // }else{
+              formData.append("totalLabels", document.getElementById("totalLabelsN").value);
               document.getElementById("spinner").style.display = "block";
               document.getElementById("submitButton").disabled = true;
               uploadData(formData);
-              // }
             }
           }
         }
@@ -323,7 +487,7 @@
           .then(response => response.json())
           .then(result => {
             console.log(result['startGen']);
-            if(result['startGen'] == false){
+            if (result['startGen'] == false) {
               window.alert("QR code generation failed! Error: " + result['errorCode']);
               document.getElementById("spinner").style.display = "none";
               document.getElementById("submitButton").disabled = false;
@@ -343,6 +507,7 @@
         window.location.reload();
         document.getElementById("generateIqrForm").reset();
       }
+
     </script>
 
     {% endblock %}
@@ -373,7 +538,7 @@
     {% endblock %}
 
 
-    {# Footer copyright (right side)
+    {# Footer copyright (right side)s
     {% block copyright %}
     Copyright &copy; 2016-17 <a href="http://www.linksmartdna.com/" target="_blank">Linksmart Technologies</a><br>
     sAMM <span>{% app_version %}</span>

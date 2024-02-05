@@ -10,6 +10,7 @@ from core.utils import send_confirmation_scanAlert2,mapConfirmation
 import os,os.path
 import json
 import requests
+import shutil
 
 from concurrent.futures import ThreadPoolExecutor
 
@@ -261,6 +262,9 @@ def fetch_dep_list():
       print("Successfully fetcted dep_list")
       return dep_list_tmp["dep_list"]
     except Exception as e:
+      tmp_dep = "/home/ubuntu/smartdna/smartdna_prod3/smartDNA/media/dep_list.json"
+      dep_path = "/home/ubuntu/smartdna/smartdna_prod3/smartDNA/static/dep_list.json"
+      shutil.copy(tmp_dep, dep_path)
       print("Failed to Fetch dep_list",e)
 
 def map_count_reset():
@@ -279,11 +283,11 @@ def map_count_reset():
 
 from core.tasks import genNonSeqQrCodes,genSeqQrCodes,addJsonData,readJsonData
 
-def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email):
-    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email)
+def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize):
+    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize)
 
-def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email):
-    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email)
+def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize):
+    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize)
 
 def checkGenerating():
     try:
@@ -296,15 +300,17 @@ def checkGenerating():
             sessionId = data['sessionId']
             sequential = data['sequential']
             email = data['email']
+            labelSize = data['labelSize']
             if (isGenerating == "No"):
                 data['generating'] = "Yes"
                 if sequential == "Yes":
                     print("Started Generating for seqential " + str(sessionId))
                     startQr = data['startQr']
                     reelSize = data['reelSize']
-                    reelId = data['reelId']
+                    #reelId = data['reelId']
                     svgType = data['svgType']
-                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, reelId, svgType, email)
+                    totalLabels = data['totalLabels']
+                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, svgType, email,totalLabels,labelSize)
                     # genSeqQrCodes(sessionId,startQr,reelSize,reelId,svgType,email)
                 else:
                     print("Started Generating for Non-seqential " + str(sessionId))
@@ -313,7 +319,7 @@ def checkGenerating():
                     reelSize = data["reelSize"]
                     reelIdColumn = data["reelIdColumn"]
                     excelFile = data["excelFile"]
-                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email)
+                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email,labelSize)
                     # genNonSeqQrCodes(sessionId,excelFile,qrColumn,reelSize,reelIdColumn,svgType,email)
             else:
                 print("Already Started Generating for " + str(sessionId))

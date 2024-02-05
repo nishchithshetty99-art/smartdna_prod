@@ -45,6 +45,7 @@ urlpatterns = [
     url(r'^update_interval/$', login_required(views.update_interval), name='update_interval'),#Nis release update
     url(r'^startGeneration/$', views.startGeneration, name='startGeneration'),
     url(r'^download/zipfile/(?P<filename>[\w\-\.]+)/$', views.download_zipfile, name='download_zipfile'),
+    url(r'eventOtp/$',views.eventRegistration,name="eventRegistration"),
     #Portal Views
 
     url(r'^iqr_gen/$', login_required(views.iqr_gen), name='iqr_gen'),

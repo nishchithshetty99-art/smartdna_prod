@@ -205,6 +205,7 @@ INSTALLED_APPS = (
     'core.apps.coreConfig',
     'smartdna.apps.smartdnaConfig',
     'interlink.apps.InterlinkConfig',
+    'event.apps.EventConfig',
     #'googlecharts',
     'pagination',
     'background_task',
@@ -217,7 +218,7 @@ ADMIN_REORDER = (("core", ("Deployment", "Logger")), )
 SUIT_CONFIG = {
 
     # header
-    'ADMIN_NAME':'smartdna_prod',
+    'ADMIN_NAME':'smartdna-dev',
     'HEADER_DATE_FORMAT':'l, j. F Y',
     'HEADER_TIME_FORMAT':'H:i',
 
@@ -239,34 +240,34 @@ SUIT_CONFIG = {
             'icon': 'icon-globe',
             'models': ('CustomUser', 'Deployment', 'Logger', 'Configuration')
         },
-        {
-            'app': 'auth',
-            'icon': 'icon-lock',
-            'models': ('user', 'group')
-        },
+        # {
+        #     'app': 'auth',
+        #     'icon': 'icon-lock',
+        #     'models': ('user', 'group')
+        # },
         #{'label': 'Settings', 'icon':'icon-cog', 'models': ('auth.user', 'auth.group')},
         #{'label': 'Support', 'icon':'icon-question-sign', 'url': '/support/'},
         #{'label': 'Analytics', 'icon':'icon-picture', 'url': '/analytics/'},
-        {
-            'label': 'Export Data',
-            'icon': 'icon-briefcase',
-            'url': '/download_databook/'
-        },
-        {
-            'label': 'Export Media',
-            'icon': 'icon-briefcase',
-            'url': '/download_mediabook/'
-        },
+        # {
+        #     'label': 'Export Data',
+        #     'icon': 'icon-briefcase',
+        #     'url': '/download_databook/'
+        # },
+        # {
+        #     'label': 'Export Media',
+        #     'icon': 'icon-briefcase',
+        #     'url': '/download_mediabook/'
+        # },
         #{
         #    'label': 'Import Data',
         #    'icon': 'icon-edit',
         #    'url': '/update_product_details/'
         #},
-        {
-            'label': 'Batch Report',
-            'icon': 'icon-eye-open',
-            'url': '/batch_report/'
-        },
+        # {
+        #     'label': 'Batch Report',
+        #     'icon': 'icon-eye-open',
+        #     'url': '/batch_report/'
+        # },
         {
             'label': 'Verification Trails',
             'icon': 'icon-eye-open',
@@ -282,16 +283,16 @@ SUIT_CONFIG = {
             'icon': 'icon-eye-open',
             'url': '/registration_monitoring/'
         },
-        {
-            'label': 'Scan Analysis',
-            'icon': 'icon-eye-open',
-            'url': '/scan_monitoring/'
-        },
-        {
-            'label': 'Scan Alerts',
-            'icon': 'icon-eye-open',
-            'url': '/scanAlert_monitoring/'
-        },
+        # {
+        #     'label': 'Scan Analysis',
+        #     'icon': 'icon-eye-open',
+        #     'url': '/scan_monitoring/'
+        # },
+        # {
+        #     'label': 'Scan Alerts',
+        #     'icon': 'icon-eye-open',
+        #     'url': '/scanAlert_monitoring/'
+        # },
         {'label': 'Production Process', 'icon':'icon-book', 'models':
           (     {'label': 'Update Product Details', 'icon':'icon-edit', 'url': '/update_product_details/'},
                 {'label': 'Upload Authorised Phonenumbers', 'icon':'icon-briefcase', 'url': '/upload_reg_nums/'},
@@ -315,11 +316,11 @@ SUIT_CONFIG = {
           'icon':'icon-eye-open',
           'url': 'core.location'
         },
-        {
-          'label': 'Live Tracking',
-          'icon':'icon-eye-open',
-          'url': '/admin/smartdna/livetracking/'
-        },
+        # {
+        #   'label': 'Live Tracking',
+        #   'icon':'icon-eye-open',
+        #   'url': '/admin/smartdna/livetracking/'
+        # },
         {
             'label':'User Actions',
             'icon':'icon-list',
@@ -341,15 +342,25 @@ SUIT_CONFIG = {
             'url':'interlink.UserAudit'
         },
         {
+            'label':'Event Registeration Data',
+            'icon':'icon-user',
+            'url':'event.Registeration'
+        },
+        # {
+        #     'label':'Event Registration Form',
+        #     'icon':'icon-user',
+        #     'url':'/event/formview/'
+        # },
+        {
             'label': 'Threat protection',
             'icon': 'icon-eye-open',
             'url': 'smartdna.threatProtection'
         },
-        {
-            'label': 'Non-Clonable QR Generation', 
-            'icon':'icon-briefcase', 
-            'url': '/iqr_gen/'
-        },
+        # {
+        #     'label': 'Non-Clonable QR Generation', 
+        #     'icon':'icon-briefcase', 
+        #     'url': '/iqr_gen/'
+        # },
     ),
     # misc
     'LIST_PER_PAGE':30

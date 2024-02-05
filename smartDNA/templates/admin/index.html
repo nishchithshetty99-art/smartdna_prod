@@ -2,9 +2,9 @@
 {% load i18n admin_static %}
 
 {% block extrastyle %}
-  {{ block.super }}
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
 {% endblock %}
 {% block extrajs %}
 <script type="text/javascript" src="{% static 'js/anomaly_alert.js' %}"></script>
@@ -17,161 +17,202 @@
 {% block breadcrumbs %}{% endblock %}
 
 {% block content %}
-  <div id="content-main" style="width:98%;height:auto;margin:0 auto;">
+<div id="content-main" style="width:98%;height:auto;margin:0 auto;">
   <div id="first_div" style="width:100%; margin:0 auto;">
-  <table id="table_content" style="width:100%; margin: 0 auto;" >
-  
+    <table id="table_content" style="width:100%; margin: 0 auto;">
 
-  <tr><td colspan="4"  ><h1 id="index_heading"  >Welcome To SmartDNA<sup>&reg;</sup> Monitoring Portal</h1>
-  </td>
-  </tr>
-  <tr  >
-    <td class="index_td" ><button onclick="location.href='/dashboard/main';" class="index_button" role="button"><i class="fa fa-area-chart" style="float:left;"></i>Dashboard</button></td>
-    <td class="index_td" ><button onclick='location.href="/dashboard/analytics";' class="index_button" id= "btnn" role="button" ><i class="fa fa-bar-chart" style="float:left;"></i>  Analytics</button></td> 
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/registration/";' class="index_button" id= "btnn" role="button"><i class="fa fa-eye" style="float:left;"></i>Registration</button></td>      
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/verification/";' class="index_button" role="button"><i class="fa fa-eye" style="float:left;"></i>Verification</button></td>
-    
-    
-  </tr>
-    <tr  > 
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/nfc/";' class="index_button" id= "btnn" role="button"><i class="fa fa-briefcase" style="float:left;"></i>NFC Data</button></td>
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/postmortemimage/";' class="index_button" id= "btnn" role="button"><i class="fa fa-briefcase" style="float:left;"></i> Anomaly Images</button></td>
-    
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/anomalyregistrations/";' class="index_button" role="button"><i class="fa fa-briefcase" aria-hidden="true" style="float:left;"></i><i class="fa fa-warning text-danger Blink" style="float:right;"></i>
-    Anomaly Registration</button></td>
-    <td class="index_td" ><button onclick='location.href="/admin/smartdna/alert/";' class="index_button" id= "btnn" role="button"><i class="fa fa-warning" style="float:left;"></i> Scan Alert</button></td>
-    </tr>
-    <tr >     
-    <td class="index_td" ><button onclick='location.href="/batch_report/";' class="index_button" role="button"><i class="fa fa-eye" style="float:left;"></i>Batch Report</button></td>
-    <td class="index_td" ><button onclick='location.href="/download_mediabook/";' class="index_button" role="button"><i class="fa fa-briefcase" style="float:left;"></i>Export Media</button></td>
-    <td class="index_td"  ><button onclick='location.href="/update_product_details/";' class="index_button" role="button"><i class="fa fa-briefcase" style="float:left;"></i>Import Data</button></td>
-    <td class="index_td" ><button onclick='location.href="/scan_monitoring/";' class="index_button" role="button"><i class="fa fa-eye" style="float:left;"></i>Scan Analysis</button></td>
-   
-    </tr>
-  </table>
+
+      <tr>
+        <td colspan="4">
+          <h1 id="index_heading">Welcome To SmartDNA<sup>&reg;</sup> Monitoring Portal</h1>
+        </td>
+      </tr>
+      <tr>
+        <td class="index_td"><button onclick="location.href='/dashboard/main';" class="index_button" role="button"><i
+              class="fa fa-area-chart" style="float:left;"></i>Dashboard</button></td>
+        <td class="index_td"><button onclick='location.href="/dashboard/analytics";' class="index_button" id="btnn"
+            role="button"><i class="fa fa-bar-chart" style="float:left;"></i> Analytics</button></td>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/registration/";' class="index_button"
+            id="btnn" role="button"><i class="fa fa-eye" style="float:left;"></i>Registration</button></td>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/verification/";' class="index_button"
+            role="button"><i class="fa fa-eye" style="float:left;"></i>Verification</button></td>
+
+
+      </tr>
+      <tr>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/nfc/";' class="index_button" id="btnn"
+            role="button"><i class="fa fa-briefcase" style="float:left;"></i>NFC Data</button></td>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/postmortemimage/";' class="index_button"
+            id="btnn" role="button"><i class="fa fa-briefcase" style="float:left;"></i> Anomaly Images</button></td>
+
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/anomalyregistrations/";'
+            class="index_button" role="button"><i class="fa fa-briefcase" aria-hidden="true" style="float:left;"></i><i
+              class="fa fa-warning text-danger Blink" style="float:right;"></i>
+            Anomaly Registration</button></td>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/alert/";' class="index_button" id="btnn"
+            role="button"><i class="fa fa-warning" style="float:left;"></i> Scan Alert</button></td>
+      </tr>
+      <tr>
+        <td class="index_td"><button onclick='location.href="/batch_report/";' class="index_button" role="button"><i
+              class="fa fa-eye" style="float:left;"></i>Batch Report</button></td>
+        <td class="index_td"><button onclick='location.href="/download_mediabook/";' class="index_button"
+            role="button"><i class="fa fa-briefcase" style="float:left;"></i>Export Media</button></td>
+        <td class="index_td"><button onclick='location.href="/update_product_details/";' class="index_button"
+            role="button"><i class="fa fa-briefcase" style="float:left;"></i>Import Data</button></td>
+        <td class="index_td"><button onclick='location.href="/download_databook/";' class="index_button" role="button"><i
+              class="fa fa-eye" style="float:left;"></i>Export Data</button></td>
+      </tr>
+
+      <tr>
+        <td class="index_td"><button onclick='location.href="/iqr_gen/";' class="index_button" role="button"><i
+              class="fa fa-eye" style="float:left;"></i>Non-clonable QR Generation</button></td>
+        <td class="index_td"><button onclick='location.href="/event/formview/";' class="index_button"
+            role="button"><i class="fa fa-briefcase" style="float:left;"></i>Event Registration Form</button></td>
+        <td class="index_td"><button onclick='location.href="/admin/smartdna/livetracking/";' class="index_button"
+            role="button"><i class="fa fa-briefcase" style="float:left;"></i>Live Tracking</button></td>
+        <td class="index_td"><button onclick='location.href="/scan_monitoring/";' class="index_button" role="button"><i
+              class="fa fa-eye" style="float:left;"></i>Scan Analysis</button></td>
+
+      </tr>
+
+    </table>
   </div>
-    <hr class="between" />
-    <div class="module" id="recent-actions-module" style="width:100%; background-color:#ecf2f7; margin-top: 30px;" >
-      <div class="italic-title" style="font-size: 25px; padding: 15px;">{% trans 'My Actions' %}
+
+  <hr class="between" />
+  <div class="module" id="recent-actions-module" style="width:100%; background-color:#ecf2f7; margin-top: 30px;">
+    <div class="italic-title" style="font-size: 25px; padding: 15px;">{% trans 'My Actions' %}
       <a style="float: right;font-size: 15px; cursor:pointer;" id="myBtn_action">view more</a>
       <div id="myModal" class="modal">
-      <div class="modal-content_ActRecords">
-      <span class="close">&times;</span>
-      <div class="modal_container_ActRecords" >
-      <div class="module" id="recent-actions-module" style="width:100%; height:500px; background-color:#ecf2f7;" >
-      <div class="italic-title" style="font-size: 25px; padding: 15px;">{% trans 'My Actions' %}</div>
-       <div style="width:100%;height: 480px; overflow-y: scroll;">
+        <div class="modal-content_ActRecords">
+          <span class="close">&times;</span>
+          <div class="modal_container_ActRecords">
+            <div class="module" id="recent-actions-module" style="width:100%; height:500px; background-color:#ecf2f7;">
+              <div class="italic-title" style="font-size: 25px; padding: 15px;">{% trans 'My Actions' %}</div>
+              <div style="width:100%;height: 480px; overflow-y: scroll;">
+                <table class=action_list style="width:100%;margin-top: -16px; ">
+
+                  {% load log %}
+                  {% get_admin_log 100 as admin_log for_user user %}
+                  {% if not admin_log %}
+                  <tr>
+                    <td>
+                      <p>{% trans 'None available' %}</p>
+                    </td>
+                  </tr>
+                  {% else %}
+                  <div class="actionlist"></div>
+                  {% for entry in admin_log %}
+                  <tr>
+                    <td
+                      class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}text-error{% endif %}">
+                    </td>
+
+                    <td><i
+                        class="{% if entry.is_addition %}icon-plus{% endif %}{% if entry.is_change %}icon-pencil{% endif %}{% if entry.is_deletion %}icon-trash{% endif %} icon-alpha5"></i>
+                    </td>
+
+                    {% spaceless %}
+                    <td>
+                      <!-- {% if entry.change_message == 'Anomaly Read' %}{% trans 'anomaly read'|capfirst %}{% endif %} -->
+                      {% if entry.is_addition %}{% trans 'added'|capfirst %}{% endif %}
+                      {% if entry.is_change %}{% trans 'changed'|capfirst %}{% endif %}
+                      {% if entry.is_deletion %}{% trans 'deleted'|capfirst %}{% endif %}
+
+                    </td>
+
+                    {% if entry.content_type %}
+                    <td><span class="mini quiet">{% filter capfirst %}
+                        {% trans entry.content_type.name %}{% endfilter %}</span></td>
+                    {%else %}
+                    <td><span class="mini quiet">{% trans 'Unknown content' %}</span></td>
+                    {% endif %}
+
+                    {% endspaceless %}&nbsp;
+
+                    {% if entry.is_deletion or not entry.get_admin_url %}
+                    <td><span>{{ entry.object_repr }}</span></td>
+                    <td>{{entry.action_time}}</td>
+                    {% elif entry.change_message == 'Anomaly Read' %}
+                    <td><span>{{ entry.object_repr }}</span></td>
+                    <td>{{entry.action_time}}</td>
+                    {% else %}
+                    <td><a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a></td>
+                    <td>{{entry.action_time}}</td>
+                  </tr>
+                  {% endif %}
+
+
+                  {% endfor %}
+                  <!-- </ul> -->
+                  {% endif %}
+
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="width:100%; height:250px; overflow-y: scroll;">
       <table class=action_list style="width:100%;margin-top: -16px; ">
-      
-      {% load log %}
-      {% get_admin_log 100 as admin_log for_user user %}
-      {% if not admin_log %}
-        <tr><td ><p>{% trans 'None available' %}</p></td></tr>
-      {% else %}
+
+        {% load log %}
+        {% get_admin_log 10 as admin_log for_user user %}
+        {% if not admin_log %}
+        <tr>
+          <td>
+            <p>{% trans 'None available' %}</p>
+          </td>
+        </tr>
+        {% else %}
         <div class="actionlist"></div>
-          {% for entry in admin_log %}
-            <tr>
-            <td  class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}text-error{% endif %}"></td>
+        {% for entry in admin_log %}
+        <tr>
+          <td
+            class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}text-error{% endif %}">
+          </td>
 
-              <td ><i class="{% if entry.is_addition %}icon-plus{% endif %}{% if entry.is_change %}icon-pencil{% endif %}{% if entry.is_deletion %}icon-trash{% endif %} icon-alpha5"></i></td>
+          <td><i
+              class="{% if entry.is_addition %}icon-plus{% endif %}{% if entry.is_change %}icon-pencil{% endif %}{% if entry.is_deletion %}icon-trash{% endif %} icon-alpha5"></i>
+          </td>
 
-              {% spaceless %}
-                <td >
-                <!-- {% if entry.change_message == 'Anomaly Read' %}{% trans 'anomaly read'|capfirst %}{% endif %} -->
-                {% if entry.is_addition %}{% trans 'added'|capfirst %}{% endif %}
-                {% if entry.is_change %}{% trans 'changed'|capfirst %}{% endif %}
-                {% if entry.is_deletion %}{% trans 'deleted'|capfirst %}{% endif %}
-                
-                </td>
+          {% spaceless %}
+          <td>
+            <!-- {% if entry.change_message == 'Anomaly Read' %}{% trans 'anomaly read'|capfirst %}{% endif %} -->
+            {% if entry.is_addition %}{% trans 'added'|capfirst %}{% endif %}
+            {% if entry.is_change %}{% trans 'changed'|capfirst %}{% endif %}
+            {% if entry.is_deletion %}{% trans 'deleted'|capfirst %}{% endif %}
 
-                {% if entry.content_type %}
-                  <td ><span class="mini quiet">{% filter capfirst %}
-                    {% trans entry.content_type.name %}{% endfilter %}</span></td>
-                {%else %}
-                  <td ><span class="mini quiet">{% trans 'Unknown content' %}</span></td>
-                {% endif %}
+          </td>
 
-              {% endspaceless %}&nbsp;
+          {% if entry.content_type %}
+          <td><span class="mini quiet">{% filter capfirst %}
+              {% trans entry.content_type.name %}{% endfilter %}</span></td>
+          {%else %}
+          <td><span class="mini quiet">{% trans 'Unknown content' %}</span></td>
+          {% endif %}
 
-              {% if entry.is_deletion or not entry.get_admin_url %}
-                <td ><span>{{ entry.object_repr }}</span></td>
-                <td>{{entry.action_time}}</td>
-              {% elif entry.change_message == 'Anomaly Read' %}
-                 <td><span>{{ entry.object_repr }}</span></td>
-                 <td>{{entry.action_time}}</td>
-              {% else %}
-                <td ><a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a></td>
-                <td>{{entry.action_time}}</td>
-                </tr>
-              {% endif %}
+          {% endspaceless %}&nbsp;
 
-           
-          {% endfor %}
-        <!-- </ul> -->
-      {% endif %}
+          {% if entry.is_deletion or not entry.get_admin_url %}
+          <td><span>{{ entry.object_repr }}</span></td>
+          <td>{{entry.action_time}}</td>
+          {% elif entry.change_message == 'Anomaly Read' %}
+          <td><span>{{ entry.object_repr }}</span></td>
+          <td>{{entry.action_time}}</td>
+          {% else %}
+          <td><a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a></td>
+          <td>{{entry.action_time}}</td>
+        </tr>
+        {% endif %}
+
+
+        {% endfor %}
+        {% endif %}
 
       </table>
-    </div>
-    
-      </div>
-      </div>
-      </div>
-      </div>
-      </div>
-      <div style="width:100%; height:250px; overflow-y: scroll;">
-      <table class=action_list style="width:100%;margin-top: -16px; ">
-      
-      {% load log %}
-      {% get_admin_log 10 as admin_log for_user user %}
-      {% if not admin_log %}
-        <tr><td ><p>{% trans 'None available' %}</p></td></tr>
-      {% else %}
-        <div class="actionlist"></div>
-          {% for entry in admin_log %}
-            <tr>
-            <td  class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}text-error{% endif %}"></td>
-
-              <td ><i class="{% if entry.is_addition %}icon-plus{% endif %}{% if entry.is_change %}icon-pencil{% endif %}{% if entry.is_deletion %}icon-trash{% endif %} icon-alpha5"></i></td>
-
-              {% spaceless %}
-                <td >
-                <!-- {% if entry.change_message == 'Anomaly Read' %}{% trans 'anomaly read'|capfirst %}{% endif %} -->
-                {% if entry.is_addition %}{% trans 'added'|capfirst %}{% endif %}
-                {% if entry.is_change %}{% trans 'changed'|capfirst %}{% endif %}
-                {% if entry.is_deletion %}{% trans 'deleted'|capfirst %}{% endif %}
-                
-                </td>
-
-                {% if entry.content_type %}
-                  <td ><span class="mini quiet">{% filter capfirst %}
-                    {% trans entry.content_type.name %}{% endfilter %}</span></td>
-                {%else %}
-                  <td ><span class="mini quiet">{% trans 'Unknown content' %}</span></td>
-                {% endif %}
-
-              {% endspaceless %}&nbsp;
-
-              {% if entry.is_deletion or not entry.get_admin_url %}
-                <td ><span>{{ entry.object_repr }}</span></td>
-                <td>{{entry.action_time}}</td>
-              {% elif entry.change_message == 'Anomaly Read' %}
-                 <td><span>{{ entry.object_repr }}</span></td>
-                 <td>{{entry.action_time}}</td>
-              {% else %}
-                <td ><a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a></td>
-                <td>{{entry.action_time}}</td>
-                </tr>
-              {% endif %}
-
-           
-          {% endfor %}
-      {% endif %}
-
-      </table>
-    </div>
     </div>
   </div>
+</div>
 {% endblock %}
-
-
-

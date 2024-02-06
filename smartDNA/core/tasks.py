@@ -80,7 +80,7 @@ def createQR(sessionId, qr_value, current_pdf, excelLoc):
         img.save(file_name)
         return file_name
 
-def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue):
+def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,labelSize):
     # Open the existing SVG file
     with open(existing_svg, "r") as f:
         existing_content = f.read()
@@ -98,12 +98,21 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue):
     if(len(qrValue) < 6):
         qrValue = str(qrValue).zfill(7)
         
-    if isReelId:
-        image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
-        text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
+    if labelSize == '10mm':   
+        if isReelId:
+            image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
+        else:
+            image_svg = f'<image x="540" y="140" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="35%" y="95%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
     else:
-        image_svg = f'<image x="540" y="140" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
-        text_svg = f'<text x="35%" y="95%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+        if isReelId:
+            image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
+        else:
+            image_svg = f'<image x="540" y="90" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+
     
     combined_svg = image_svg + text_svg
     modified_content = existing_content.replace("</svg>", combined_svg + "</svg>", 1)
@@ -306,14 +315,14 @@ def createPDF(angVal,qrVal,iqrDir,imgName,pdf_no,isReelId,reel_index,svgType,lab
         svg_path = os.path.join(label_type,svgType)
         svg_file = os.path.join(svg_path,str(angVal)+".svg") 
         outputPDF = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-" + str(qrVal) + ".pdf")
-        add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal)
+        add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal,labelSize)
         # drawing = svg2rlg(svg_file)
         # renderPDF.drawToFile(drawing, outputPDF)
         cairosvg.svg2pdf(file_obj=open(output_svg, "rb"), write_to=outputPDF)
     else:
         svg_file = os.path.join(SVG_FOLDER,str('ReelID')+".svg") 
         outputPDF = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-R" + str(qrVal) + ".pdf")  
-        add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal)
+        add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal,labelSize)
         # drawing = svg2rlg(svg_file)
         # renderPDF.drawToFile(drawing, outputPDF)
         cairosvg.svg2pdf(file_obj=open(output_svg, "rb"), write_to=outputPDF)

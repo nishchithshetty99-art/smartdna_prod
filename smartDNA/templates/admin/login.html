@@ -40,11 +40,10 @@
                 </p>
             {% endfor %}
         {% endif %}
-        <div id='flex-class' style="display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;height:100vh;">
-        <div id="login_img_Div"style="width:30vw;text-align:center;"></div>
-        <div id="content-main" style="width:350px;" >
+        <div id='flex-class' style="display: flex;height: 100%;flex-direction: column;align-items: center;justify-content: space-around;">
+        <div id="login_img_Div"style="width:40%;"></div>
+        <div id="content-main" style="width:30%;" >
             <h1><i class="icon-lock icon-white"></i> {{ 'ADMIN_NAME'|site_title }}</h1>
-
                     <form action="{{ app_path }}" method="post" id="login-form" >
                 <div class="hide">
                     {% csrf_token %}

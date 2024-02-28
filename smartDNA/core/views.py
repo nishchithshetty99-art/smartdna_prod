@@ -7466,6 +7466,8 @@ def startGeneration(request):
             svgType = request.POST.get('svgType', "default")
             email = request.POST.get('email',None)
             labelSize = request.POST.get('labelSize',None)
+            color = request.POST.get('color',None)
+            print("COLOR " + color)
                         
             response = {"startGen": True}
             if sequential == "Yes":
@@ -7474,7 +7476,7 @@ def startGeneration(request):
                 reelSize = int(request.POST.get('reelSize', None))
                 #reelId = request.POST.get('reelID', None)
                 totalLabels = int(request.POST.get('totalLabels', None))
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"generating":"No","email":email,"totalLabels":totalLabels,"labelSize":labelSize}
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"generating":"No","email":email,"totalLabels":totalLabels,"labelSize":labelSize,"color":color}
                 
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None
@@ -7501,7 +7503,7 @@ def startGeneration(request):
                 if not checkData == "Valid Excel":
                     return JsonResponse({"startGen": False,"errorCode":checkData})
                 print(excelFile)
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email,"labelSize":labelSize}
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email,"labelSize":labelSize,"color":color}
                 # addJsonData(json_string)
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None

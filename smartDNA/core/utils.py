@@ -36,7 +36,7 @@ if path not in sys.path:
 
 os.environ['DJANGO_SETTINGS_MODULE'] = 'smartDNA.settings'
 from django.conf import settings
-from django.contrib.gis.geoip import GeoIP
+#from django.contrib.gis.geoip import GeoIP
 
 WORK_PATH = os.path.dirname(os.path.realpath(__file__)).split("smartDNA")[0] + 'smartDNA/'
 

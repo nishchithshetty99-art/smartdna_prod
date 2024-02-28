@@ -68,6 +68,12 @@
       background-color: #008000;
       /* Change the background color on hover */
     }
+
+    #image {
+      border: 15px solid transparent;
+      border-color: red;
+      /* Set initial border thickness */
+    }
   </style>
   {% endblock %}
   {% block extrajs %}
@@ -162,6 +168,12 @@
               <input type="email" id="email" name="email" required placeholder="Enter a valid mail ID">
             </div>
 
+            <div>
+              <label for="colorPicker">Choose a color:</label>
+              <input type="color" id="colorPicker" name="colorPicker" value="#ff0000"
+                style="padding: 0px;padding-left: 5px;padding-right: 5px;">
+            </div>
+
             <div id="sequentialDiv" style="display: none;">
               <div id="sequential-fields">
                 <label for="startQR" class="labelText">Starting QR Value:</label>
@@ -172,7 +184,7 @@
                 <label for="reelSize" class="labelText">Reel Size:</label>
                 <input type="number" id="reelSize" name="reelSize" placeholder="Reel Size" min="1"><br>
                 <label for="totalLabels" class="labelText">Total Labels :</label>
-                <input type="number" id="totalLabels" name="totalLabels" placeholder="Total No. of Labels in Excel"
+                <input type="number" id="totalLabels" name="totalLabels" placeholder="Total No. of Labels in a Roll"
                   min="1"><br>
               </div>
             </div>
@@ -200,7 +212,11 @@
             <button type="submit" id="submitButton" onclick="checkData()" class="rounded-button">Submit</button>
           </div>
           <div id="templateSide" style="width: 50%;">
-            <div id="radioBtnGrp"
+
+            <!-- <div id="rectangle"></div> -->
+            <img src="/media/img/default-no-border.png" alt="Default Image" width="50%" id="image">
+
+            <!-- <div id="radioBtnGrp"
               style="height: 100%; width: 100%;display: flex;flex-direction: column;    justify-content: space-around;">
               <div style="display: flex;
               flex-direction: row;
@@ -232,7 +248,7 @@
                   Transition
                 </label>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
       </form>
@@ -241,8 +257,17 @@
 
     <script>
       var sessionID = null;
+      var selectedColor = "#ff0000";
       const qrForm = document.getElementById('generateIqrForm');
       const startQRError = document.getElementById('error-message');
+      var colorPicker = document.getElementById('colorPicker');
+      var image = document.getElementById('image');
+
+      colorPicker.addEventListener('input', function (event) {
+        // Get the selected color value
+        selectedColor = event.target.value;
+        image.style.borderColor = selectedColor;
+      });
 
       function generateSessionID() {
         const timestamp = Date.now().toString(36); // Convert current time to base36 string
@@ -265,8 +290,8 @@
         const emptyFields = [];
         const qrCodeSelection = document.querySelector('input[name="qrOption"]:checked');
         const qrCodeType = qrCodeSelection.value;
-        const svgRadioButton = document.querySelector('input[name="svg"]:checked');
-        const svgOption = svgRadioButton.value;
+        //const svgRadioButton = document.querySelector('input[name="svg"]:checked');
+        const svgOption = "default";//svgRadioButton.value;
         const emailId = document.getElementById('email').value;
 
         const qrCodeSizeSelection = document.querySelector('input[name="labelSize"]:checked');
@@ -276,11 +301,13 @@
         formData.append("sessionId", sessionID);
         formData.append("email", emailId);
         formData.append("svgType", svgOption);
+        formData.append("color", selectedColor);
+
         console.warn(qrCodeSize);
 
-        if(qrCodeSize == '10mm'){
+        if (qrCodeSize == '10mm') {
           formData.append("labelSize", qrCodeSize);
-        }else{
+        } else {
           formData.append("labelSize", qrCodeSize);
         }
 

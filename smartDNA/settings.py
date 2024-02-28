@@ -11,7 +11,7 @@ MAP_API = False #Enable GMAPs Road API
 MOBILE_OTP_LOGIN = False #NIshchith
 EMAIL_OTP_LOGIN = False #Nishchith
 PARTIAL_DEMO = False #Partial Demo Mode option (Only release)
-ALLOWED_HOSTS = ['ec2-3-19-168-189.us-east-2.compute.amazonaws.com','ec2-18-218-93-37.us-east-2.compute.amazonaws.com']
+ALLOWED_HOSTS = ['smartqr.chickenkiller.com','ec2-52-66-162-33.ap-south-1.compute.amazonaws.com']
 DEMO_MODE = True # testing merge request2222
 DEBUG = True
 TEMPLATE_DEBUG = DEBUG
@@ -54,7 +54,7 @@ MANAGERS = ADMINS
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',  # Add 'postgresql_psycopg2', 'postgresql', 'mysql', 'sqlite3' or 'oracle'.
-        'NAME': 'smartdna_prod3db',  # Or path to database file if using sqlite3.
+        'NAME': 'smartdnadb',  # Or path to database file if using sqlite3.
         'USER': 'root',  # Not used with sqlite3.
         'PASSWORD': 'Linksmartdna@3',  # Not used with sqlite3.
         'HOST': '',  # Set to empty string for localhost. Not used with sqlite3.

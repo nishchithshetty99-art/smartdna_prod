@@ -1,5 +1,5 @@
 __author__ = 'linksmart'
-from django.contrib.gis.geoip import GeoIP
+#from django.contrib.gis.geoip import GeoIP
 from django.contrib.auth import authenticate
 from .models import Logger  # your simple Log model
 from .forms import LoginForm

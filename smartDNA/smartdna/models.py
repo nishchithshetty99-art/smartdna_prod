@@ -1297,6 +1297,9 @@ class applessVerification(models.Model):
     inblack = models.CharField(verbose_name="In Black", max_length=24, default="")
     area_diff = models.CharField(verbose_name="A Dev", max_length=24, default="")
     company_name = models.CharField(verbose_name="Deployment Name", max_length=300,default="")
+    
+    class Meta:
+        verbose_name_plural = 'Appless Scan Monitoring'
 
     def colored_status(self):
         color = None

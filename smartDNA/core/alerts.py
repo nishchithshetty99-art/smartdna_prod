@@ -283,11 +283,11 @@ def map_count_reset():
 
 from core.tasks import genNonSeqQrCodes,genSeqQrCodes,addJsonData,readJsonData
 
-def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize):
-    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize)
+def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color):
+    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color)
 
-def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize):
-    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize)
+def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color):
+    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color)
 
 def checkGenerating():
     try:
@@ -301,6 +301,7 @@ def checkGenerating():
             sequential = data['sequential']
             email = data['email']
             labelSize = data['labelSize']
+            color = data['color']
             if (isGenerating == "No"):
                 data['generating'] = "Yes"
                 if sequential == "Yes":
@@ -310,7 +311,7 @@ def checkGenerating():
                     #reelId = data['reelId']
                     svgType = data['svgType']
                     totalLabels = data['totalLabels']
-                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, svgType, email,totalLabels,labelSize)
+                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, svgType, email,totalLabels,labelSize,color)
                     # genSeqQrCodes(sessionId,startQr,reelSize,reelId,svgType,email)
                 else:
                     print("Started Generating for Non-seqential " + str(sessionId))
@@ -319,7 +320,7 @@ def checkGenerating():
                     reelSize = data["reelSize"]
                     reelIdColumn = data["reelIdColumn"]
                     excelFile = data["excelFile"]
-                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email,labelSize)
+                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email,labelSize,color)
                     # genNonSeqQrCodes(sessionId,excelFile,qrColumn,reelSize,reelIdColumn,svgType,email)
             else:
                 print("Already Started Generating for " + str(sessionId))
@@ -334,7 +335,7 @@ def start():
     sched.add_job(sendMailAlerts,'interval',seconds=600)
     sched.add_job(remove_3days_livetrackdata,'interval',seconds=5000)
     sched.add_job(remove_old_records,'cron',day='1st sun')
-    sched.add_job(fetch_dep_list,'interval',seconds=900)
+    #sched.add_job(fetch_dep_list,'interval',seconds=900)
     sched.add_job(map_count_reset,'interval',days=1)
     sched.add_job(checkGenerating,'interval',seconds=2)
     sched.start()

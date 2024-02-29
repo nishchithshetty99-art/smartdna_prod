@@ -118,7 +118,7 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
             text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
         else:
             image_svg = f'<image x="540" y="140" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
-            text_svg = f'<text x="35%" y="95%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+            text_svg = f'<text x="38%" y="90%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
     else:
         if isReelId:
             image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
@@ -131,8 +131,6 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
     svg_width = "100%"  # Example width of the SVG canvas
     svg_height = "100%"  # Example height of the SVG canvas
     
-
-    
     # combined_svg = image_svg + text_svg + rectangle_svg
     # modified_content = existing_content.replace("</svg>", combined_svg + "</svg>", 1)
     
@@ -142,8 +140,12 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
     if isReelId:
         combined_svg = f"{image_svg} {text_svg}"
     else:
-        rectangle_svg = f'<rect x="0" y="0" width="{svg_width}" height="{svg_height}" stroke="{color}" stroke-width="10%" fill="none"/>'
-        combined_svg = f"{image_svg} {text_svg} {rectangle_svg}"
+        if labelSize == '10mm': 
+            rectangle_svg = f'<rect x="0" y="0" width="{svg_width}" height="{svg_height}" stroke="{color}" stroke-width="20%" fill="none"/>'
+            combined_svg = f"{image_svg} {text_svg} {rectangle_svg}"
+        else:
+            rectangle_svg = f'<rect x="0" y="0" width="{svg_width}" height="{svg_height}" stroke="{color}" stroke-width="15%" fill="none"/>'
+            combined_svg = f"{image_svg} {text_svg} {rectangle_svg}"        
         
     modified_content = existing_content.replace("</svg>", combined_svg + "</svg>", 1)
     

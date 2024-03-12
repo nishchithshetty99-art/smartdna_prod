@@ -9,7 +9,7 @@
         integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/js-cookie@3/dist/js.cookie.min.js"></script>
     <link rel="shortcut icon" type="image/png" href="/static/ico/favicon.ico">
-    
+
     <style>
         .column {
             height: 100vh;
@@ -195,7 +195,8 @@
                     }
                 </style>
                 <div class="iframe">
-                    <iframe width="800" height="450" src="https://www.youtube.com/embed/g7vvBc-7-rE?si=d5u3z_f5D914m2Ki?rel=0"
+                    <iframe width="800" height="450"
+                        src="https://www.youtube.com/embed/g7vvBc-7-rE?si=d5u3z_f5D914m2Ki?rel=0"
                         title="YouTube video player" frameborder="0"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                         allowfullscreen></iframe>
@@ -883,7 +884,7 @@
                 startTimer();
                 $.ajax({
                     type: 'POST',
-                    url: '/gen_emailOTP/',
+                    url: '/eventOtp/',
                     data: { 'email': email },
                     success: function (response) {
                         if (response != "") {

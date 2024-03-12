@@ -7548,7 +7548,7 @@ def eventRegistration(request):
     from datetime import datetime, timedelta
     from django.conf import settings
     email = ""
-    domain_names =""
+
     otp = random.randint(1000, 9999)
     otp = str(otp)
     email_host = settings.EMAIL_HOST
@@ -7576,5 +7576,16 @@ def eventRegistration(request):
         except Exception as e:
             print ("OTP MAIL ERROR :", e)
             return HttpResponse("Not OK")
-        else:
-            return HttpResponse("Invalid Domain")
+        # else:
+        #     return HttpResponse("Invalid Domain")
+        
+from django.http import HttpResponseNotFound, FileResponse
+def serve_assetlinks_txt(request):
+    assetlinks_txt_path = '/home/ubuntu/.well-known/pki-validation/67DA076C48E7E2E60B538E7351D68025.txt'
+    if os.path.exists(assetlinks_txt_path):
+        with open(assetlinks_txt_path, 'r') as f:
+            content = f.read()
+        response = HttpResponse(content, content_type='text/plain')
+        return response
+    else:
+        return HttpResponseNotFound('assetlinks.txt not found')

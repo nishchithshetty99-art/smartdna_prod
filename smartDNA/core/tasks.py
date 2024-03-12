@@ -15,6 +15,7 @@ import math
 import threading
 import shutil
 import xml.etree.ElementTree as ET
+import svgwrite
 
 lock = threading.Lock()
 
@@ -124,8 +125,8 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
             image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
             text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
         else:
-            image_svg = f'<image x="540" y="90" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
-            text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+            image_svg = f'<image x="530" y="90" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="39%" y="92%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
     
     # Calculate SVG canvas dimensions
     svg_width = "100%"  # Example width of the SVG canvas
@@ -340,7 +341,6 @@ def genSeqQrCodes(sessionId,qrValue, reelSize,svgType,email,totalLabels,labelSiz
 def createPDF(angVal,qrVal,iqrDir,imgName,pdf_no,isReelId,reel_index,svgType,labelSize,color):
     print("SVG NAME " + str(angVal))
     iqr_path = os.path.join(iqrDir,"iqr_pdf")
-    # subprocess.run(['sudo', 'chmod', '-R', '777', iqr_path], check=True)
     pdf_no = str(pdf_no).zfill(7)
     reel_index = str(reel_index).zfill(6)
     if not isReelId:
@@ -348,16 +348,17 @@ def createPDF(angVal,qrVal,iqrDir,imgName,pdf_no,isReelId,reel_index,svgType,lab
         svg_path = os.path.join(label_type,svgType)
         svg_file = os.path.join(svg_path,str(angVal)+".svg") 
         outputPDF = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-" + str(qrVal) + ".pdf")
+        outputSVG = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-" + str(qrVal) + ".svg")
         add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal,labelSize,color)
-        # drawing = svg2rlg(svg_file)
-        # renderPDF.drawToFile(drawing, outputPDF)
         cairosvg.svg2pdf(file_obj=open(output_svg, "rb"), write_to=outputPDF)
+        with open(output_svg, "r") as f:
+            existing_content = f.read()
+            with open(outputSVG, 'w') as svg_output_file:
+                svg_output_file.write(existing_content)
     else:
         svg_file = os.path.join(SVG_FOLDER,str('ReelID')+".svg") 
         outputPDF = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-R" + str(qrVal) + ".pdf")  
         add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal,labelSize,color)
-        # drawing = svg2rlg(svg_file)
-        # renderPDF.drawToFile(drawing, outputPDF)
         cairosvg.svg2pdf(file_obj=open(output_svg, "rb"), write_to=outputPDF)
 
 def calculate_angle(hexval):
@@ -507,7 +508,7 @@ def mailalert(flg, pdfLoc, email,data):
             outputName = pdfLoc.split("/")
             outputName = outputName[-1]
             # http://3.17.13.62:8001/admin/
-            download_link = f'<a href="http://smartqr.chickenkiller.com:8003/download/zipfile/{outputName}" download>Download the zip file</a>'
+            download_link = f'<a href="http://sneh.chickenkiller.com:8003/download/zipfile/{outputName}" download>Download the zip file</a>'
             #download_link = f'<a href="http://3.17.13.62:8001/download/zipfile/{outputName}" download>Download the zip file</a>'
             # Append the download link to the email body
             msg += f"  {download_link}"

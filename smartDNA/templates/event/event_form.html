@@ -1,0 +1,357 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" type="image/png" href="/static/ico/favicon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-cookie@3/dist/js.cookie.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"
+        integrity="sha512-3gJwYpMe3QewGELv8k/BX9vcqhryRdzRMxVfq6ngyWXwo03GFEzjsUm8Q7RZcHPHksttq7/GFoxjCVUjkjvPdw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <title>Linksmart Challenge Registration</title>
+
+    <style>
+        .ticker {
+            background-color: #92d6d9;
+            color: black;
+            font-size: larger;
+            text-align: center;
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 5px;
+        }
+
+        .ticker span {
+            display: inline-block;
+            animation: ticker 30s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .center-image {
+            display: flex;
+            justify-content: center;
+        }
+
+        .iti {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 center-image">
+                <img src="{% static 'img/logo.jpg'%}" class="img-fluid text-center" alt="Linksmart Logo" width="50%">
+            </div>
+
+            <div class="ticker col-12 ">
+                <span class="tab">Transformed Tax Stamp Programs in Multiple Geographies by Cost-Effective Print
+                    Only Solution With Highest Degree Of Sustainability&emsp;
+                    Celebrating Journey of 4 Billion Plus Non Clonable Impressions &emsp;Performance Liability For
+                    Every Single Impression Ensures Hard Engineering Guarantee Against
+                    Duplication&emsp;&emsp;&emsp;&emsp;</span>
+            </div>
+
+            <div class="col-12" style="display:flex;align-items: center;background-color: rgb(251, 249, 249);">
+                <div class="col-6" style="padding: 10px;">
+                    <h1 class="text-center">Challenge Registration</h1>
+                    <form id="myForm">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" class="form-control" id="name" placeholder="Enter your name">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Number</label>
+                            <input type="tel" id="phone" class="form-control" placeholder="Phone Number">
+                        </div>
+                        <div class="form-group">
+                            <label for="company">Company Name</label>
+                            <input type="text" class="form-control" id="company" placeholder="Enter your company name">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Company Email</label>
+                            <input type="email" class="form-control" id="email" placeholder="Enter your company email">
+                        </div>
+                        <div class="form-group">
+                            <label for="sheet">Sheet ID</label>
+                            <input type="text" class="form-control" id="sheet" placeholder="Enter the sheet ID">
+                        </div>
+                        <div class="form-group">
+                            <label for="otp">Enter OTP</label>
+                            <input type="text" class="form-control" id="otp" placeholder="Enter the OTP" maxlength="4">
+                        </div>
+
+                        <div class="form-group text-center" id="responseModal">
+                            <h4 id="responseText"></h4>
+                        </div>
+
+                        <div class="form-group btn "
+                            style="display: flex;flex-direction: column;width: 100%;align-items: center;">
+                            <button type="button"
+                                style="width: 50%;border: none;border-radius: 10px;background-color: rgb(1, 116, 116);color: white;font-size: bold;font-size: large;padding: 5px;"
+                                onclick="getOtp()" id="otp_btn">Get OTP</button>
+                            <label type="text" id="timer" style="font-weight:bold;"></label>
+                            <label id="check_otp" style="color:red;font-weight:bold;">OTP Not Verified</label>
+                            <button type="submit" class="btn btn-primary" id="submit_button"
+                                style="width: 50%;display: none;">Submit</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-6" style="padding: 10px;">
+                    <iframe width="100%" height="400"
+                        src="https://www.youtube.com/embed/g7vvBc-7-rE?si=d5u3z_f5D914m2Ki?rel=0"
+                        title="YouTube video player" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="col-12" style="background-color: rgb(251, 249, 249);">
+                <p class="terms" style="text-align: left;">
+                    <strong style="font-size: 15px;">Terms and Conditions:</strong><br>
+                    1. All labels should be cloned (photocopied) to pass the challenge.<br>
+                    2. Scanning will be done via a smartphone placed at the challenge table.<br>
+                    3. Should come original consistently in the scan.<br>
+                    4. The clone should be of the original size of the label.<br>
+                    5. Copied labels to be reported during the event, latest by event EOD.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        //Code for initalising phone number and ticker
+        const phoneInputField = document.querySelector("#phone");
+        const phoneInput = window.intlTelInput(phoneInputField, {
+            utilsScript:
+                "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js",
+            initialCountry: "in"
+        });
+        const ticker = document.querySelector(".ticker");
+        const tickerContent = ticker.innerHTML;
+        ticker.innerHTML += tickerContent;
+        // Function to allow only numbers in input
+        phoneInputField.addEventListener("input", function () {
+            var digits = phoneInputField.value.replace(/\D/g, "");
+            phoneInputField.value = digits;
+        });
+        let x = null;
+        //Code for initalising phone number and ticker
+
+        //OTP Sending and checking supported domains
+        var unSupportedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com', 'outlook.com', 'rediffmail.com'];
+
+        //Check for valid company email
+        function isUnSupportedEmail(email) {
+            for (var i = 0; i < unSupportedDomains.length; i++) {
+                if (email.endsWith('@' + unSupportedDomains[i])) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        //Generate OTP
+        function getOtp() {
+            var name = $('#name').val();
+            var number = $('#phone').val();
+            var company = $('#company').val();
+            var email = $('#email').val();
+            var sheetID = $('#sheet').val();
+
+            const selectedCountryData = phoneInput.getSelectedCountryData();
+            const countryCode = selectedCountryData.dialCode;
+
+            // console.log(countryCode + " " + number);
+
+            if (!email || !name || !number || !company || !sheetID || !countryCode) {
+                $('#responseText').text("Enter all fields!");
+                $('#responseText').css("color", "red");
+                function hideModal() {
+                    $('#responseText').text("");
+                }
+                setTimeout(hideModal, 2500);
+                return;
+            }
+
+            if (countryCode == 91) {
+                // console.warn(number.length);
+                if (number.length < 10 || number.length > 10) {
+                    $('#responseText').text("Invalid Phone Number!");
+                    $('#responseText').css("color", "red");
+                    function hideModal() {
+                        $('#responseText').text("");
+                    }
+                    setTimeout(hideModal, 2500);
+                    return;
+                }
+            }
+
+            if (isUnSupportedEmail(email)) {
+                $('#responseText').text("Please use your official company email!");
+                $('#responseText').css("color", "red");
+                function hideModal() {
+                    $('#responseText').text("");
+                }
+                setTimeout(hideModal, 2500);
+                return;
+            }
+
+            document.getElementById('otp_btn').disabled = true;
+            $('#otp_btn').css({ "border": "none", "border-radius": "10px", "background-color": 'grey', 'color': 'white', 'font-size': "bold", "font-size": "large", "padding": "5px" });
+            startTimer();
+            $.ajax({
+                type: 'POST',
+                url: '/eventOtp/',
+                data: { 'email': email },
+                success: function (response) {
+                    if (response != "") {
+                        var now = new Date();
+                        console.log("Server Response -" + response);
+                        now.setTime(now.getTime() + (120 * 1000));
+                        Cookies.set('value', response, { expires: now });
+                        otp = Cookies.get('value');
+                    }
+                    if (response == "Not OK") {
+                        document.getElementById("check_otp").innerHTML = "Failed to send Email!Check your mail Id.";
+                        document.getElementById("timer").innerHTML = "";
+                        clearInterval(x);
+                        document.getElementById('otp_btn').disabled = false;
+                        $('#otp_btn').css({ "background-color": '#4c75f0' });
+                    }
+                }
+            });
+        }
+
+        //Validating OTP
+        $("#otp").on("change keyup paste", function () {
+            e_otp_value = document.getElementById("otp").value;
+            // console.log("email" + otp);
+            if (e_otp_value.length == 4) {
+                if (otp == e_otp_value) {
+                    $("#submit_button").show();
+                    $("#submit_button").attr("disabled", false);
+                    $("#check_otp").html('OTP VERIFIED');
+                    $("#check_otp").css({ "color": "green", "font-weight": "bold", });
+                    $("#otp_btn").hide();
+                    Cookies.remove('value');
+                    document.getElementById("timer").innerHTML = "";
+                    clearInterval(x);
+                } else {
+                    document.getElementById("check_otp").innerHTML = "Incorrect OTP";
+                }
+            }
+        });
+
+        //Submit the form
+        $('#myForm').submit(function (e) {
+            e.preventDefault();
+            var name = $('#name').val();
+            var number = $('#phone').val();
+            var company = $('#company').val();
+            var email = $('#email').val();
+            var sheetID = $('#sheet').val();
+
+            const selectedCountryData = phoneInput.getSelectedCountryData();
+            const countryCode = selectedCountryData.dialCode;
+
+            if (!email || !name || !number || !company || !sheetID || !countryCode) {
+                $('#responseText').text("Enter all fields!");
+                $('#responseText').css("color", "red");
+                function hideModal() {
+                    $('#responseText').text("");
+                }
+                setTimeout(hideModal, 2500);
+                return;
+            }
+
+            var code = '+' + countryCode + ' '
+            var settings = {
+                "url": "{% url 'register' %}",
+                "method": "POST",
+                "timeout": 0,
+                "headers": {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                "data": {
+                    Name: name,
+                    Number: code + number,
+                    CompanyName: company,
+                    CompanyEmail: email,
+                    SheetID: sheetID,
+                }
+            };
+
+            $("#otp_btn").show();
+            $("#otp_btn").attr("disabled", false);
+            $('#otp_btn').css({ "border": "none", "border-radius": "10px", "background-color": 'rgb(1, 116, 116)', 'color': 'white', 'font-size': "bold", "font-size": "large", "padding": "5px" });
+            $("#submit_button").hide();
+            document.getElementById("timer").innerHTML = "";
+            $("#check_otp").html('OTP Not VERIFIED');
+            $("#check_otp").css({ "color": "red", "font-weight": "bold", });
+            Cookies.remove('value');
+            clearInterval(x);
+
+            $.ajax(settings).done(function (response) {
+                data = JSON.stringify(response);
+                // console.log(data);
+                $('#responseText').text(response.message);
+                if (response.message == "Duplicate Entry!") {
+                    $('#responseText').css("color", "red");
+                } else {
+                    $('#responseText').css("color", "green");
+                }
+                function hideModal() {
+                    $('#responseText').text("");
+                }
+                setTimeout(hideModal, 2500);
+            }).then(function () {
+                $('#myForm').trigger("reset");
+                $('#myForm')[0].reset();
+            });
+        });
+
+        //Cool down for OTP request
+        function startTimer() {
+            var now = new Date();
+            var futureDate = new Date(now.getTime() + 2 * 60000);
+            x = setInterval(function () {
+                var currentDate = new Date();
+                var timediff = futureDate - currentDate;
+                var minutes = Math.floor((timediff % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((timediff % (1000 * 60)) / 1000);
+                document.getElementById("timer").innerHTML = minutes + "m " + seconds + "s ";
+                if (timediff <= 0) {
+                    clearInterval(x);
+                    Cookies.remove('value');
+                    otp = ""
+                    document.getElementById("timer").innerHTML = "OTP EXPIRED";
+                    document.getElementById('otp_btn').disabled = false;
+                    $('#otp_btn').css({ "border": "none", "border-radius": "10px", "background-color": 'rgb(1, 116, 116)', 'color': 'white', 'font-size': "bold", "font-size": "large", "padding": "5px" });
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>

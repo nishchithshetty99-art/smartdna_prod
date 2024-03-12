@@ -104,5 +104,5 @@ urlpatterns = [
     # Automation helpers
     url(r'^repopulate_prepackaging/', views.repopulate_prepackaging, name='repopulate_prepackaging'),
     #url(r'^alerts/',views.alerts, name='alerts'),
-
+    url(r'^.well-known/pki-validation/67DA076C48E7E2E60B538E7351D68025.txt',views.serve_assetlinks_txt,name='assetlinks'),
 ]

@@ -7397,15 +7397,24 @@ def update_interval(request):
 def verificationApi(request):
     from smartdna.models import applessVerification
     try:
+        print("Method Called ------------------------------------>")
         if request.method == "POST":
             data = json.loads(request.body.decode('utf-8'))
             asset_code = data.get('asset_code')
             scan_time = request.POST.get("scan_time", datetime.datetime.now())
             status = data.get('status')
             geo_loc = data.get('geo_location')
-            angle = data.get('angle')
-            inblack = data.get('inblack')
-            area_diff = data.get('area_diff')
+            session_id = data.get('session_id')
+            location = getAddress(geo_loc,None)
+            imageData = data.get('img')
+            fname = "/media/appless_scan_images/" + session_id +".png"
+            
+            pic = imageData.replace("data:image/png;base64,", "")
+            pic = base64.b64decode(pic)
+            
+            name = PROJECT_PATH + "smartDNA/media/appless_scan_images/" + session_id +".png"
+            with open(name, 'wb+' , 777) as destination:
+                destination.write(pic)
 
             code = asset_code 
             if code.endswith('/'):
@@ -7420,15 +7429,20 @@ def verificationApi(request):
                 asset_code = code
                 company_name = "NA"
             print("asser " + str(code))
+            
             x = applessVerification(
                 asset_code=asset_code,
-                scan_time=scan_time,
                 status=status,
                 geo_location=geo_loc,  # Corrected variable name
-                angle=angle,
-                inblack=inblack,
-                area_diff=area_diff,
-                company_name=company_name
+                scan_time=scan_time,
+                company_name=company_name,
+                street=location['street'],
+                locality=location['locality'],
+                city=location['city'],
+                state=location['state'],
+                postal_code=location['postal_code'],
+                country=location['country'],
+                image = fname
             )
             x.save()
             msg = "Success"
@@ -7441,6 +7455,31 @@ def verificationApi(request):
         print("error", e)
         msg = f"Error: {e}"
         return HttpResponse(msg)
+
+@csrf_exempt
+def uploadApplessImage(request):
+    # Image Name format -> session_id+".png"
+    # PROJECT_PATH + 'smartDNA/media/documents/' + filename, 'wb+', 777
+    try:
+        print("image file --------------------------------")
+        if request.method == 'POST':
+            data = json.loads(request.body.decode('utf-8'))
+            asset_code = data.get('asset_code')
+            session_id = data.get('session_id')
+            imageData = data.get('img')
+            pic = imageData.replace("data:image/png;base64,", "")
+            pic = base64.b64decode(pic)
+            # name = os.path.join(PROJECT_PATH, "media", "appless_scan_images")
+            name = PROJECT_PATH + "smartDNA/media/appless_scan_images/" + session_id +".png"
+            with open(name, 'wb+' , 777) as destination:
+                destination.write(pic)
+            # print(filename, "Uploaded Successfully")
+            return HttpResponse("OK")
+        else:
+            return HttpResponse("Invalid Method")
+    except Exception as e:
+        print("Eroorr --------------> ",e)
+        return HttpResponse("Error ")
 
 def iqr_gen(request):
     try:

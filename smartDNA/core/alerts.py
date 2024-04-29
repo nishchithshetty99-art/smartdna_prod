@@ -337,6 +337,6 @@ def start():
     sched.add_job(remove_old_records,'cron',day='1st sun')
     #sched.add_job(fetch_dep_list,'interval',seconds=900)
     sched.add_job(map_count_reset,'interval',days=1)
-    sched.add_job(checkGenerating,'interval',seconds=2)
+    # sched.add_job(checkGenerating,'interval',seconds=2)
     sched.start()
     #sched.print_jobs(sys.stdout)

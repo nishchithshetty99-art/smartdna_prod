@@ -25,7 +25,6 @@ class DeploymentAdmin(admin.ModelAdmin):
             ctx = {'title': page_title}
             return super(DeploymentAdmin, self).changelist_view(request, extra_context=ctx)
 
-
 class LoggerAdmin(admin.ModelAdmin):
     list_display = ('user', 'login_time', 'city', 'country_name', 'country_code', 'postal_code', 'ip_address')
     ordering = ('-login_time', )
@@ -100,7 +99,6 @@ class Reg_phoneNumberAdmin(admin.ModelAdmin):
             page_title = Reg_phoneNumber._meta.verbose_name.title()
             ctx = {'title': page_title}
             return super(Reg_phoneNumberAdmin, self).changelist_view(request, extra_context=ctx)
-
 
 class LiveLocationAdmin(admin.ModelAdmin):
     list_display = ('geo_location', 'location_name')

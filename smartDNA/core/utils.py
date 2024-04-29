@@ -730,7 +730,11 @@ def reverse_geocode(lat, lon):
 
 def getAddress(geo_location, dep_name):
     try:
-        latLon = geo_location.split('|')
+        print("alalalalalqalla " + geo_location)
+        if "|" in geo_location:
+            latLon = geo_location.split('|')
+        elif "," in geo_location:
+            latLon = geo_location.split(',')
         response = reverse_geocode(latLon[0], latLon[1])
         location = {'street': 'NA',
                 'locality': 'NA',

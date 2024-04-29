@@ -94,6 +94,7 @@ urlpatterns = [
     url(r'^update_phonenumber/$', login_required(views.update_phonenumber), name='update_phonenumber'),
     url(r'^release_interval/$', login_required(views.release_interval), name='release_interval'),#Nis release update
     url(r'applessVerification/$',views.verificationApi,name="verificationApi"),
+    url(r'^uploadApplessImage/$', views.uploadApplessImage, name='uploadApplessImage'),
 
     # Verification details
     url(r'^verification_details/(?P<asset_code>[-\w]+)/$', views.verification_details, name='verification_details'),

@@ -17,7 +17,6 @@ from django.utils.encoding import force_text
 from django.utils.translation import ugettext as _, ugettext_lazy
 from django.template.defaultfilters import truncatechars
 
-
 PROJECT_PATH = os.path.dirname(os.path.realpath(__file__)).split("smartDNA")[0]
 FILE_PATH = PROJECT_PATH + "smartDNA"
 
@@ -28,7 +27,6 @@ class VerificationManager(models.Manager):
 class PeriodicScanAsset(models.Model):
     asset_code = models.CharField(verbose_name="Asset ID", max_length=32, default="")
     interval = models.CharField(verbose_name="Scan Interval", max_length=16, default="1")
-
 
 class Verification(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=300, default="", db_index=True)
@@ -585,7 +583,6 @@ class Registration(models.Model):
     mnumber.allow_tags = True
     mnumber.short_description = 'Mobile Number'
 
-
 class AnomalyRegistrations(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=300, default="", db_index=True)
     child_of = models.CharField(verbose_name="Parent Asset-ID ", max_length=32, default="NA", null=True, blank=True)
@@ -793,7 +790,6 @@ class AnomalyRegistrations(models.Model):
     mnumber.allow_tags = True
     mnumber.short_description = 'Mobile Number'
 
-
 class PostmortemImage(models.Model):
     asset_code = models.CharField(verbose_name="Asset Code", max_length=32, default="")
     scan_time = models.DateTimeField(verbose_name="Time of Scan", default=datetime.datetime.now)
@@ -815,7 +811,6 @@ class PostmortemImage(models.Model):
         if os.path.isfile(FILE_PATH + image.name):
             os.remove(FILE_PATH + image.name)
 
-
 class Anomaly(models.Model):
     asset_code = models.CharField(verbose_name="Asset Code", max_length=32, default="")
     scan_time = models.DateTimeField(verbose_name="Time of smartDNA scan", default=datetime.datetime.now)
@@ -828,7 +823,6 @@ class Anomaly(models.Model):
     def __unicode__(self):
         return 'Anomaly asset ID: ' + self.asset_code
 
-
 class Alert(models.Model):
     tracking_code = models.CharField(verbose_name="Tracking Code", max_length=256, default="")
     alert_message = models.CharField(verbose_name="Alert Message", max_length=64, default="")
@@ -836,7 +830,6 @@ class Alert(models.Model):
 
     class Meta:
         verbose_name_plural = 'Scan Alert'
-
 
 class AlertSubscriber(models.Model):
     subscriber = models.CharField(verbose_name="Subscriber Name", max_length=32, default="")
@@ -849,7 +842,6 @@ class AlertSubscriber(models.Model):
 
     class Meta:
         verbose_name_plural = "Alert Subscribers"
-
 
 class ActivityLog(models.Model):
     staff = models.CharField(verbose_name="User", max_length=16, default="")
@@ -902,7 +894,6 @@ class NFC(models.Model):
     colored_status.allow_tags = True
     colored_status.short_description = 'Status'
 
-
 class Distinct_City(models.Model):
     city = models.CharField(verbose_name="City", max_length=64, default="none")
     objects = VerificationManager()
@@ -913,7 +904,6 @@ class Distinct_City(models.Model):
     def __unicode__(self):
         return 'Distinct City: ' + self.city
 
-
 class Distinct_DispatchId(models.Model):
     dispatch_id = models.CharField(verbose_name="DispatchId", max_length=20, null=True, blank=True, default="")
     objects = VerificationManager()
@@ -923,7 +913,6 @@ class Distinct_DispatchId(models.Model):
 
     def __unicode__(self):
         return 'Distinct dispatch_id: ' + self.dispatch_id
-
 
 class chartData(models.Model):
     Verified = models.IntegerField(verbose_name="Verified", default=1)
@@ -937,7 +926,6 @@ class chartData(models.Model):
     eRows = models.IntegerField(verbose_name="eRows", default=1)
     aRows = models.IntegerField(verbose_name="aRows", default=1)
     objects = VerificationManager()
-
 
 class General_Label_47mm(models.Model):
     d1 = models.FloatField(verbose_name="D1", default="0.0")
@@ -964,7 +952,6 @@ class iqr_spartial(models.Model):
 	class Meta:
 		verbose_name_plural = "IQR Spatial Data"
 		index_together = ('spatial_id','spatial_orientation')
-
 
 class AutomatedRegistrationViewManager(models.Manager):
 
@@ -1007,7 +994,6 @@ class AutomatedRegistrationViewManager(models.Manager):
             pass
         return super(AutomatedRegistrationViewManager, self).get_queryset()
 
-
 class Automated_Registration(models.Model):
     start_assetcode = models.IntegerField(verbose_name="Start Range", default=0)
     second_assetcode = models.IntegerField(verbose_name="Second Range", default=0)
@@ -1029,7 +1015,6 @@ class Automated_Registration(models.Model):
         return batch_size
 
     batch_size.short_description = "Batch Size"
-
 
 class Automated_Registration_View(models.Model):
     start_assetcode = models.IntegerField(verbose_name="Start Range", default=0)
@@ -1068,8 +1053,6 @@ class Automated_Registration_View(models.Model):
     colored_gap.allow_tags = True
     colored_gap.short_description = 'Registered/Gap'
     
-
-
 class scanAlertDetails(models.Model):
     alphanumeric = RegexValidator(r'^[0-9a-zA-Z]*$', 'Only alphanumeric characters are allowed.')
     barcode = models.CharField(verbose_name="Barcode", max_length=32, default="", validators=[alphanumeric])
@@ -1093,7 +1076,6 @@ class scanAlertDetails(models.Model):
     def delete(self, *args, **kwargs):
         if self.pk:
             super(scanAlertDetails, self).delete()
-
 
 class Anomaly_Automated_Registration(models.Model):
     start_assetcode = models.IntegerField(verbose_name="Start Assetcode", default=0)
@@ -1154,7 +1136,6 @@ class Appless_Verification(models.Model):
         for x in v:
             x.hit_count = 0
             x.save()
-
 
 class Released_History(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=32, default="", db_index=True)
@@ -1229,7 +1210,6 @@ class Reg_Nums(models.Model):
     class Meta:
         verbose_name_plural = 'Authorised Number'
 
-
 class LiveTracking(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=32, default="", db_index=True)
     geo_location = models.CharField(verbose_name="Geo-Location", max_length=64, default="", db_index= True)
@@ -1265,14 +1245,12 @@ class Loyalty(models.Model):
 
     class Meta:
         verbose_name_plural = "Loyalty"
-
 ##Snehith Loyalty
 
 #Used in alerts.py for tracking which assets reached in target branch
 class Target_Branch_data(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=32, default="", db_index=True)
     scan_time = models.DateTimeField(verbose_name="Scan Time", default=datetime.datetime.now)
-
 
 class OTP(models.Model):
     phone_number = models.CharField(max_length=20)
@@ -1288,22 +1266,29 @@ class OTP(models.Model):
         # Call the parent save method to save the new OTP
         super(OTP, self).save(*args, **kwargs)
 
+def default_image_path():
+    return os.path.join('documents', '/media/documents/signature-not-found-4.png')
+ 
 class applessVerification(models.Model):
     asset_code =  models.CharField(verbose_name="Asset-ID", max_length=300, default="", db_index=True)
     status = models.CharField(verbose_name="Status", default="", max_length=300, db_index=True)
     geo_location = models.CharField(verbose_name="Geo-Location", max_length=64, default="")
     scan_time = models.DateTimeField(verbose_name="Scan Time", default=datetime.datetime.now())
-    angle = models.CharField(verbose_name="Orientation", max_length=8, default="")
-    inblack = models.CharField(verbose_name="In Black", max_length=24, default="")
-    area_diff = models.CharField(verbose_name="A Dev", max_length=24, default="")
     company_name = models.CharField(verbose_name="Deployment Name", max_length=300,default="")
+    street = models.CharField(verbose_name="Address", max_length=64, default="")
+    locality = models.CharField(verbose_name="Locality", max_length=128, default="")
+    city = models.CharField(verbose_name="City", max_length=64, default="none")
+    state = models.CharField(verbose_name="State", max_length=32, default="")
+    postal_code = models.CharField(verbose_name="Postal Code", max_length=16, default="")
+    country = models.CharField(verbose_name="Country", max_length=32, default="") #Snehith 08/11/23
+    image = models.FileField(upload_to='appless_scan_images/',max_length=300 ,default=default_image_path)
     
     class Meta:
         verbose_name_plural = 'Appless Scan Monitoring'
 
     def colored_status(self):
         color = None
-        print( "state " + str(self.status))
+        # print( "state " + str(self.status))
         if self.status == "Duplicate" or self.status == "Tampered":
             color = "important"
         if self.status == "Original":
@@ -1322,6 +1307,20 @@ class applessVerification(models.Model):
 
     colored_asset_code.allow_tags = True
     colored_asset_code.short_description = "Asset ID"
+    
+    def thumbnail(self):
+        onerror_image = "this.src='/media/documents/signature-not-found-4.png'"
+        # print("IMAGE URL +++ " + str(self.image))
+        return '<div class="thumbnail-container"><img class="thumbnail" src="%s" onerror="%s"/></div>' % (self.image, onerror_image)
+
+    thumbnail.allow_tags = True
+    thumbnail.short_description = 'Image'
+    
+    def admin_thumbnail(self):
+        return '<img src="%s" />' % (self.image.url)
+
+    admin_thumbnail.short_description = 'Thumbnail'
+    admin_thumbnail.allow_tags = True
 
 class threatProtection(models.Model):
     threat =  models.CharField(verbose_name="Threat", max_length=300, default="", db_index=True)

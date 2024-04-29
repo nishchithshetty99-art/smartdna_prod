@@ -246,8 +246,6 @@ def is_registration_locked():
     
     return locked
 
-
-
 class RegistrationAdmin(ViewModelAdmin):
     list_filter = ('status', ('modified', DateTimeRangeFilter), DistinctCityFilter, DistinctDispatchIdFilter)
     ordering = ('-id', )
@@ -293,7 +291,6 @@ class RegistrationAdmin(ViewModelAdmin):
             del actions['bulk_release']
         return actions
 
-
     def bulk_release(self, request, queryset):
         for obj in queryset:
             obj.release()
@@ -312,8 +309,6 @@ class RegistrationAdmin(ViewModelAdmin):
             request,
             extra_context=extra_context,
         )
-
-
 
 class AlertAdmin(ViewModelAdmin):
     list_display = ("tracking_code", "alert_time", "alert_message")
@@ -352,7 +347,6 @@ class ActivityLogAdmin(ViewModelAdmin):
         "remark",
     )
     actions = None
-
 
 class PostmortemImageAdmin(ViewModelAdmin):
     list_display = ("imagefile", "id")
@@ -400,7 +394,6 @@ class PeriodicScanAssetAdmin(admin.ModelAdmin):
             print("Edit exception")
         #print request.user
 
-
 class NFCAdmin(ViewModelAdmin):
     ordering = ('-id', )
     search_fields = ('asset_code', 'nfc_id')
@@ -416,7 +409,6 @@ class NFCAdmin(ViewModelAdmin):
         actions = super(NFCAdmin, self).get_actions(request)
         del actions['delete_selected']
         return actions
-
 
 def is_pre_packaging_registration_locked():
     locked = True
@@ -462,7 +454,6 @@ class AutomatedRegistrationAdmin(ViewModelAdmin):
             extra_context=extra_context,
         )
 
-
 class scanAlertDetailsAdmin(admin.ModelAdmin):  #ViewModelAdmin):
     list_display = ("barcode", "scan_interval", "scan_stop")
     ordering = ('-id', )
@@ -483,7 +474,6 @@ class AnomalyAutomatedRegistrationAdmin(ViewModelAdmin):
     ordering = ('-id', )
     search_fields = ('start_assetcode', )
     
-
     def get_list_display(self, request):
         config = Configuration.objects.filter(dep_name=1)[0]
         list_display = []
@@ -491,18 +481,15 @@ class AnomalyAutomatedRegistrationAdmin(ViewModelAdmin):
             list_display = ('start_assetcode', 'second_assetcode', 'end_assetcode','created', 'batch_size','reason')
         return list_display
 
-
 class BitmaskRegistrationAdmin(ViewModelAdmin):
     ordering = ('-id', )
     search_fields = ('asset_code', 'phone_model', 'phone_manufacturer',)
-
 
     def get_list_display(self, request):
         config = Configuration.objects.filter(dep_name=1)[0]
         list_display = []
         list_display = ('phone_model','best_height','scan_data','dep_name','created')
         return list_display
-
     
 class ApplessVerificationAdmin(ViewModelAdmin):
     ordering = ('-id',)
@@ -518,8 +505,6 @@ class ApplessVerificationAdmin(ViewModelAdmin):
         else:
             message_bit = "%s records " % queryset.count()
         self.message_user(request, "%s successfully Released!" % message_bit)
-
-
 
 class Released_HistoryAdmin(ViewModelAdmin):
     list_filter = ('status', ('modified', DateTimeRangeFilter), DistinctCityFilter, DistinctDispatchIdFilter)
@@ -550,7 +535,6 @@ class Released_HistoryAdmin(ViewModelAdmin):
             del actions['delete_selected']
         return actions
 
-
 class Reg_NumsAdmin(admin.ModelAdmin):
     ordering = ('-id', )
     #search_fields = ('auth_code')
@@ -569,7 +553,6 @@ class Reg_NumsAdmin(admin.ModelAdmin):
             del actions['delete_selected']
         return actions
 
-
 class LiveTrackingAdmin(ViewModelAdmin):
     list_display = ("asset_code","m_number","geo_location","created","phone_time","pkt_verified","battery_percentage","plot_qr")
     list_filter = (PeriodicAlertFilter,)
@@ -586,8 +569,6 @@ class LiveTrackingAdmin(ViewModelAdmin):
         else:
             del actions['delete_selected']
         return actions
-
-
 
 class Not_Scanned_AlertsAdmin(admin.ModelAdmin):
     ordering = ('-id', )
@@ -639,7 +620,8 @@ class LoyaltyAdmin(admin.ModelAdmin):
 ## Appless Verification
 class applessAdmin(admin.ModelAdmin):
     search_fields = ('asset_code',)
-    list_display = ('colored_asset_code','colored_status','scan_time','company_name')
+    list_display = ('colored_asset_code','colored_status','scan_time','city','country','thumbnail')
+    list_filter = ('status', DistinctCityFilter)
     def get_actions(self, request):
         actions = super(applessAdmin, self).get_actions(request)
         if demo_mode and str(request.user) == "admin":
@@ -656,7 +638,6 @@ class applessAdmin(admin.ModelAdmin):
         except:
             return False
 ## Appless Verification
-
 
 class threatAdmin(admin.ModelAdmin):
     search_fields = ('threat',)

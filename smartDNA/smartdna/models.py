@@ -255,7 +255,6 @@ class Verification(models.Model):
     mnumber.allow_tags = True
     mnumber.short_description = 'Mobile Number'
 
-
 class Registration(models.Model):
     asset_code = models.CharField(verbose_name="Asset-ID", max_length=300, default="", db_index=True)
     child_of = models.CharField(verbose_name="Parent Asset-ID ", max_length=32, default="NA", null=True, blank=True)
@@ -1282,6 +1281,8 @@ class applessVerification(models.Model):
     postal_code = models.CharField(verbose_name="Postal Code", max_length=16, default="")
     country = models.CharField(verbose_name="Country", max_length=32, default="") #Snehith 08/11/23
     image = models.FileField(upload_to='appless_scan_images/',max_length=300 ,default=default_image_path)
+    endPoint = models.CharField(verbose_name="Scan Type", max_length=32, default="")
+    scan_type = models.CharField(verbose_name="Scan Type", max_length=32, default="NA")
     
     class Meta:
         verbose_name_plural = 'Appless Scan Monitoring'

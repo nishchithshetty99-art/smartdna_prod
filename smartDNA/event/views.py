@@ -66,7 +66,7 @@ def registerView(request):
  
 @csrf_exempt
 def viewform(request):
-   return render(request, "event/Final_Form.html")
+   return render(request, "event/event_form.html")
 
 @csrf_exempt
 def newForm(request):

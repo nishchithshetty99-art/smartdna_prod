@@ -42,11 +42,9 @@ from django.conf import settings
 from django.contrib.admin import SimpleListFilter
 from smartdna.models import Loyalty,applessVerification,threatProtection
 
-
 print('kishortest '+depn, PostmortemImage)
 
 demo_mode = settings.DEMO_MODE
-
 
 class PeriodicAlertFilter(admin.SimpleListFilter):
     title = ('PeriodicAlert')
@@ -61,7 +59,6 @@ class PeriodicAlertFilter(admin.SimpleListFilter):
 
     def queryset(self, request, queryset):
             return queryset
-
 
 class DistinctCityFilter(admin.SimpleListFilter):
     title = ('City')
@@ -80,7 +77,6 @@ class DistinctCityFilter(admin.SimpleListFilter):
         else:
             return queryset
 
-
 class DistinctDispatchIdFilter(admin.SimpleListFilter):
     title = ('Dispatch Id')
     parameter_name = 'Dispatch Id'
@@ -98,7 +94,6 @@ class DistinctDispatchIdFilter(admin.SimpleListFilter):
         else:
             return queryset
 
-
 def recent_scan_time(asset_code):
     allid = []
     allv = Verification.objects.filter(asset_code__exact=asset_code)
@@ -109,7 +104,6 @@ def recent_scan_time(asset_code):
     mid = Verification.objects.get(id__exact=maxid)
     #print "recent Scan time ",mid.scan_time
     return mid.scan_time
-
 
 class ViewModelAdmin(admin.ModelAdmin):
     change_form_template = 'admin/view_form.html'
@@ -167,7 +161,6 @@ class ViewModelAdmin(admin.ModelAdmin):
         except:
             print("Edit exception")
 
-
 class VerificationAdmin(ViewModelAdmin):
     list_filter = ('status', ('modified', DateTimeRangeFilter), DistinctCityFilter, DistinctDispatchIdFilter)
     ordering = ('-id', )
@@ -176,7 +169,6 @@ class VerificationAdmin(ViewModelAdmin):
     def get_list_display(self, request):
         dep=Deployment.objects.filter(user=request.user)
         dep_name=dep[0].dep_name
-#        config = Configuration.objects.filter(dep_name=1)[0]
         config = Configuration.objects.filter(dep_name=1).first()
     
         list_display = ('colored_asset_code', 'colored_scan_time', 'colored_status', 'modified', 'city', 'dispatch_id', 'mnumber', 'operator',
@@ -199,7 +191,6 @@ class VerificationAdmin(ViewModelAdmin):
         else:
             del actions['delete_selected']
         return actions
-
 
 class AnomalyRegAdmin(ViewModelAdmin):
     list_filter = ('status', ('modified', DateTimeRangeFilter), DistinctCityFilter, DistinctDispatchIdFilter,'anom_reason')
@@ -230,8 +221,6 @@ class AnomalyRegAdmin(ViewModelAdmin):
         else:
             del actions['delete_selected']
         return actions
-
-
 
 def is_registration_locked():
     locked = True
@@ -316,7 +305,6 @@ class AlertAdmin(ViewModelAdmin):
     search_fields = ('tracking_code', )
     actions = None
 
-
 class AlertSubscriberAdmin(admin.ModelAdmin):
     list_display = ('subscriber', 'email', 'phone', 'scr_status')
     ordering = ('-id', )
@@ -331,13 +319,11 @@ class AlertSubscriberAdmin(admin.ModelAdmin):
             ctx = {'title': page_title}
             return super(AlertSubscriberAdmin, self).changelist_view(request, extra_context=ctx)
 
-
 class AnomalyAdmin(ViewModelAdmin):
     list_display = ("asset_code", "scan_time", "operator", "location")
     ordering = ('-id', )
     search_fields = ('asset_code', )
     actions = None
-
 
 class ActivityLogAdmin(ViewModelAdmin):
     list_display = ("staff", "activity_time", "ip_address", "city", "postal_code", "remark")
@@ -618,10 +604,13 @@ class LoyaltyAdmin(admin.ModelAdmin):
 ##Snehith Loyalty    
 
 ## Appless Verification
+# Snehith 22/05/24
+from core.filter import CityFilter
+
 class applessAdmin(admin.ModelAdmin):
+    list_filter = ('status', CityFilter) # Snehith 22/05/24
     search_fields = ('asset_code',)
     list_display = ('colored_asset_code','colored_status','scan_time','city','country','thumbnail')
-    list_filter = ('status', DistinctCityFilter)
     def get_actions(self, request):
         actions = super(applessAdmin, self).get_actions(request)
         if demo_mode and str(request.user) == "admin":

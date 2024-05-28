@@ -7407,6 +7407,7 @@ def verificationApi(request):
             session_id = data.get('session_id')
             location = getAddress(geo_loc,None)
             imageData = data.get('img')
+            scan_type = data.get('scan_type')
             fname = "/media/appless_scan_images/" + session_id +".png"
             
             pic = imageData.replace("data:image/png;base64,", "")
@@ -7442,7 +7443,8 @@ def verificationApi(request):
                 state=location['state'],
                 postal_code=location['postal_code'],
                 country=location['country'],
-                image = fname
+                image = fname,
+                scan_type = scan_type
             )
             x.save()
             msg = "Success"
@@ -7620,7 +7622,7 @@ def eventRegistration(request):
         
 from django.http import HttpResponseNotFound, FileResponse
 def serve_assetlinks_txt(request):
-    assetlinks_txt_path = '/home/ubuntu/.well-known/pki-validation/67DA076C48E7E2E60B538E7351D68025.txt'
+    assetlinks_txt_path = '/home/ubuntu/.well-known/pki-validation/47B68C411C7FFE3C0349D61416564E95.txt'
     if os.path.exists(assetlinks_txt_path):
         with open(assetlinks_txt_path, 'r') as f:
             content = f.read()

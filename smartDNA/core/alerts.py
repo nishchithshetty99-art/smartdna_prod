@@ -327,6 +327,32 @@ def checkGenerating():
     except Exception as e:
         print("errror",e)
 
+def appless_images_delete():
+    print ("Delete Appless Verification Img")
+    import os, time
+    from datetime import datetime,timedelta
+    from smartdna.models import applessVerification
+    try:
+        Ver = applessVerification.objects.all()
+        reg_img_days = 4
+        for vers in Ver:
+            now = datetime.now()
+            diffdays = now- vers.scan_time
+            if diffdays.days > reg_img_days:
+                
+                default_img = str(vers.image)
+                if not "signature" in default_img:
+                    img_path = PROJECT_PATH+"smartDNA"+str(vers.image)
+                    # print ("imagepath------ ",img_path)
+                    
+                    try:
+                        os.remove(img_path)
+                        print("Appless Verification image deleted successfully")
+                    except Exception as e:
+                        print("EXCEPTIONNN ",e)
+    except Exception as e:
+        print("Error " , e)
+
 def start():
     print("------------------------------------------------Starting scheduler")
     sched = BackgroundScheduler()
@@ -337,6 +363,7 @@ def start():
     sched.add_job(remove_old_records,'cron',day='1st sun')
     #sched.add_job(fetch_dep_list,'interval',seconds=900)
     sched.add_job(map_count_reset,'interval',days=1)
+    sched.add_job(appless_images_delete,'interval',seconds=5)
     # sched.add_job(checkGenerating,'interval',seconds=2)
     sched.start()
     #sched.print_jobs(sys.stdout)

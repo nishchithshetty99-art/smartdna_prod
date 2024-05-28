@@ -6,6 +6,10 @@ from django.db import models
 from django.utils.translation import ugettext as _
 from django.contrib.admin.templatetags.admin_static import static
 from django.conf import settings
+# Snehith 22/05/24
+from django.contrib.admin import SimpleListFilter
+from smartdna.models import applessVerification
+# Snehith 22/05/24
 
 use_suit = 'DATE_RANGE_FILTER_USE_WIDGET_SUIT'
 
@@ -105,7 +109,22 @@ class DateTimeRangeFilter(admin.filters.FieldListFilter):
         else:
             return queryset
 
+# Snehith 22/05/24
+class CityFilter(SimpleListFilter):
+    title = 'city'
+    parameter_name = 'city'
+
+    def lookups(self, request, model_admin):
+        # Get a list of unique cities from the database
+        cities = applessVerification.objects.values_list('city', flat=True).distinct()
+        return [(city, city) for city in cities]
+
+    def queryset(self, request, queryset):
+        # Filter the queryset based on the selected city
+        if self.value():
+            return queryset.filter(city=self.value())
+        return queryset
+# Snehith 22/05/24
 
 # register the filter
-
 admin.filters.FieldListFilter.register(lambda f: isinstance(f, models.DateTimeField), DateTimeRangeFilter)

@@ -95,7 +95,6 @@ def get_svg_height(svg_file):
 
     return svg_height
 
-
 def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,labelSize,color):
     # Open the existing SVG file
     with open(existing_svg, "r") as f:

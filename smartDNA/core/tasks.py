@@ -42,7 +42,7 @@ settings_file_path = PROJECT_PATH + 'smartDNA/iqrGeneration/status.json'
 
 output_svg = os.path.join(QR_GEN_PATH,"output.svg")
 
-def createQR(sessionId, qr_value, current_pdf, excelLoc):
+def createQR(sessionId, qr_value, current_pdf, excelLoc,baseURL):
     projectPath = QR_GEN_PATH
     
     # if excelLoc != None:
@@ -60,7 +60,10 @@ def createQR(sessionId, qr_value, current_pdf, excelLoc):
     )
     
     if not qr_value == "":
-        qr_value = str(qr_value)
+        if (baseURL != None and baseURL != "None"):
+            qr_value = str(baseURL) + "/" +str(qr_value)
+        else:
+            qr_value = str(qr_value)
         qr.add_data(qr_value, optimize=0)
         qr.make(fit=True)
         img = qr.make_image()
@@ -118,14 +121,14 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
             text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
         else:
             image_svg = f'<image x="540" y="140" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
-            text_svg = f'<text x="38%" y="90%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+            text_svg = f'<text x="36%" y="90%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
     else:
         if isReelId:
             image_svg = f'<image x="480" y="900" width="70%" height="70%" xlink:href="data:image/png;base64,{image_base64}"/>'
-            text_svg = f'<text x="35%" y="90%" font-family="Times New Roman" font-size="160" fill="black">{qrValue}</text>'
+            text_svg = f'<text x="36%" y="90%" font-family="Times New Roman" font-size="250" fill="black">{qrValue}</text>'
         else:
-            image_svg = f'<image x="530" y="90" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
-            text_svg = f'<text x="39%" y="92%" font-family="Times New Roman" font-size="140" fill="black">{qrValue}</text>'
+            image_svg = f'<image x="690" y="90" width="50%" height="50%" xlink:href="data:image/png;base64,{image_base64}"/>'
+            text_svg = f'<text x="33%" y="92%" font-family="Times New Roman" font-size="250" fill="black">{qrValue}</text>'
     
     # Calculate SVG canvas dimensions
     svg_width = "100%"  # Example width of the SVG canvas
@@ -152,7 +155,7 @@ def add_image_to_svg(existing_svg, image_path, output_svg, isReelId, qrValue,lab
     with open(output_svg, "w") as f:
         f.write(modified_content)
 
-def genNonSeqQrCodes(sessionId,excelLoc, qrCodeCol, reelSize,reelIdColumn,svgType,email,labelSize,color):
+def genNonSeqQrCodes(sessionId,excelLoc, qrCodeCol, reelSize,reelIdColumn,svgType,email,labelSize,color, baseURL):
     try:
         # Updating generation status for session
         json_string = readJsonData()
@@ -186,38 +189,42 @@ def genNonSeqQrCodes(sessionId,excelLoc, qrCodeCol, reelSize,reelIdColumn,svgTyp
             print(qrVal)
             
             if stamp_count == 1:
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None, None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None, None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
 
             if (int(reelNo) == int(reelSize)):
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, fileNumber, None)
+                imgName = createQR(sessionId, qrVal, fileNumber, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
 
-            imgName = createQR(sessionId, qrVal, qrVal, None)
+            imgName = createQR(sessionId, qrVal, qrVal, None,baseURL)
+            if (baseURL != None and baseURL != "None"):
+                qrVal = str(baseURL) + "/" +str(qrVal)
+            else:
+                qrVal = str(qrVal)
             curVal = calAngle(qrVal)
             curVal = 360 - curVal
             createPDF(curVal,qrVal,iqrDir,imgName,fileNumber,False,stamp_count,svgType,labelSize,color)
@@ -244,7 +251,7 @@ def genNonSeqQrCodes(sessionId,excelLoc, qrCodeCol, reelSize,reelIdColumn,svgTyp
         mailalert(1,outputName,email,"Error occured while generating " + str(e))
         print("Error in Non sequential Gen ",e)
   
-def genSeqQrCodes(sessionId,qrValue, reelSize,svgType,email,totalLabels,labelSize,color):
+def genSeqQrCodes(sessionId,qrValue, reelSize,svgType,email,totalLabels,labelSize,color, baseURL):
     try:
         print("Generating Sequential QR Code")
         # Updating generation status for session
@@ -278,44 +285,45 @@ def genSeqQrCodes(sessionId,qrValue, reelSize,svgType,email,totalLabels,labelSiz
             print(reelId)
             if (stamp_count == 1):
                 print("first 3")
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)#createPDF(None,reelId,iqrDir,imgName,pdf_no,True,reel_index,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
                 
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1 
                 fileNumber += 1
                 
             if (int(reelNo) == int(reelSize)):
                 print("last 3")
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
-                imgName = createQR(sessionId, qrVal, i, None)
+                imgName = createQR(sessionId, qrVal, i, None,None)
                 createPDF(None,reelId,iqrDir,imgName,fileNumber,True,reel_index,None,None,None)
                 reel_index += 1
                 fileNumber += 1
 
-            imgName = createQR(sessionId, qrVal, qrVal, None)
-            curVal = calculate_angle(qrVal)#calAngle(qrVal)
-            #print("QR VAL " + str(qrVal))
-            #print ("QR CODE ANG "  + str(curVal)) 
+            imgName = createQR(sessionId, qrVal, qrVal, None,baseURL)
+            if (baseURL != None and baseURL != "None"):
+                qrVal = str(baseURL) + "/" +str(qrVal)
+            else:
+                qrVal = str(qrVal)
+            curVal = calculate_angle(qrVal)
             createPDF(curVal,qrVal,iqrDir,imgName,fileNumber,False,stamp_count,svgType,labelSize,color)
             fileNumber += 1
-            # print (str(i) + "----" + str(reelSize))
-            
+                        
             if stamp_count == reelSize:
                 stamp_count = 1
                 reelNo = 1
@@ -346,6 +354,13 @@ def createPDF(angVal,qrVal,iqrDir,imgName,pdf_no,isReelId,reel_index,svgType,lab
         label_type = os.path.join(SVG_FOLDER,labelSize)
         svg_path = os.path.join(label_type,svgType)
         svg_file = os.path.join(svg_path,str(angVal)+".svg") 
+        if "/" in qrVal:
+            values = qrVal.split("/")
+            qrVal = values[-1]
+            if qrVal == '':
+                qrVal = values[-2]
+        if len(qrVal) > 50:
+            qrVal = qrVal[:10]
         outputPDF = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-" + str(qrVal) + ".pdf")
         outputSVG = os.path.join(iqr_path,str(pdf_no) + "-" + str(reel_index) + "-" + str(qrVal) + ".svg")
         add_image_to_svg(svg_file, imgName, output_svg,isReelId,qrVal,labelSize,color)
@@ -507,7 +522,7 @@ def mailalert(flg, pdfLoc, email,data):
             outputName = pdfLoc.split("/")
             outputName = outputName[-1]
             # http://3.17.13.62:8001/admin/
-            download_link = f'<a href="http://sneh.chickenkiller.com:8003/download/zipfile/{outputName}" download>Download the zip file</a>'
+            download_link = f'<a href="http://ec2-43-204-110-122.ap-south-1.compute.amazonaws.com:8001/download/zipfile/{outputName}" download>Download the zip file</a>'
             #download_link = f'<a href="http://3.17.13.62:8001/download/zipfile/{outputName}" download>Download the zip file</a>'
             # Append the download link to the email body
             msg += f"  {download_link}"
@@ -741,7 +756,6 @@ def startAngleCheck(imgDes):
         ellipses = []
         contours = []
         staticDots = []
-
         flag = 0 
         thresh = 20
         all_imgs = glob.glob(os.path.join(imgDes,'*.jpg'))
@@ -860,7 +874,6 @@ def startAngleCheck(imgDes):
                 img = None
                 print("bigcircle not found")
             
-
             inBlackdot = Ellipse()
             inblack_set = 0
 

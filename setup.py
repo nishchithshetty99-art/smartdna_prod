@@ -31,7 +31,7 @@ def setup():
         os.system('echo "ERROR OCCURED WHILE INSTALLING APACHE & MOD_WSGI_PY3"')
     try:
         os.system('echo "UNZIPPING VIRTUAL ENVIRONMENT"')
-        os.system('sudo unzip venv.zip -d ../../')
+        #os.system('sudo unzip venv.zip -d ../../')
     except:
         os.system('Unzip ERROR check the project directory structure and unzip manually!!!')
     try:

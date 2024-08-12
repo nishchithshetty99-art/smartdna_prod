@@ -283,11 +283,11 @@ def map_count_reset():
 
 from core.tasks import genNonSeqQrCodes,genSeqQrCodes,addJsonData,readJsonData
 
-def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color):
-    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color)
+def generate_non_sequential(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color,baseURL):
+    genNonSeqQrCodes(session_id, excel_file, qr_column, reel_size, reel_id_column, svg_type, email,labelSize,color,baseURL)
 
-def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color):
-    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color)
+def generate_sequential(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color,baseURL):
+    genSeqQrCodes(session_id, start_qr, reel_size, reel_id, svg_type, email,labelSize,color,baseURL)
 
 def checkGenerating():
     try:
@@ -302,6 +302,8 @@ def checkGenerating():
             email = data['email']
             labelSize = data['labelSize']
             color = data['color']
+            baseURL = data['baseURL']
+            
             if (isGenerating == "No"):
                 data['generating'] = "Yes"
                 if sequential == "Yes":
@@ -311,7 +313,7 @@ def checkGenerating():
                     #reelId = data['reelId']
                     svgType = data['svgType']
                     totalLabels = data['totalLabels']
-                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, svgType, email,totalLabels,labelSize,color)
+                    thread_pool.submit(generate_sequential, sessionId, startQr, reelSize, svgType, email,totalLabels,labelSize,color,baseURL)
                     # genSeqQrCodes(sessionId,startQr,reelSize,reelId,svgType,email)
                 else:
                     print("Started Generating for Non-seqential " + str(sessionId))
@@ -320,7 +322,7 @@ def checkGenerating():
                     reelSize = data["reelSize"]
                     reelIdColumn = data["reelIdColumn"]
                     excelFile = data["excelFile"]
-                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email,labelSize,color)
+                    thread_pool.submit(generate_non_sequential, sessionId, excelFile, qrColumn, reelSize, reelIdColumn, svgType, email,labelSize,color,baseURL)
                     # genNonSeqQrCodes(sessionId,excelFile,qrColumn,reelSize,reelIdColumn,svgType,email)
             else:
                 print("Already Started Generating for " + str(sessionId))
@@ -334,7 +336,7 @@ def appless_images_delete():
     from smartdna.models import applessVerification
     try:
         Ver = applessVerification.objects.all()
-        reg_img_days = 4
+        reg_img_days = 2
         for vers in Ver:
             now = datetime.now()
             diffdays = now- vers.scan_time
@@ -342,9 +344,7 @@ def appless_images_delete():
                 
                 default_img = str(vers.image)
                 if not "signature" in default_img:
-                    img_path = PROJECT_PATH+"smartDNA"+str(vers.image)
-                    # print ("imagepath------ ",img_path)
-                    
+                    img_path = PROJECT_PATH+"smartDNA"+str(vers.image)                    
                     try:
                         os.remove(img_path)
                         print("Appless Verification image deleted successfully")
@@ -363,7 +363,7 @@ def start():
     sched.add_job(remove_old_records,'cron',day='1st sun')
     #sched.add_job(fetch_dep_list,'interval',seconds=900)
     sched.add_job(map_count_reset,'interval',days=1)
-    sched.add_job(appless_images_delete,'interval',seconds=5)
-    # sched.add_job(checkGenerating,'interval',seconds=2)
+    sched.add_job(appless_images_delete,'interval',minutes=60)
+    sched.add_job(checkGenerating,'interval',seconds=2)
     sched.start()
     #sched.print_jobs(sys.stdout)

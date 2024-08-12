@@ -100,7 +100,7 @@
       <div class="suit-columns {{ is_popup|yesno:'one-column,two-columns' }}"
         style="display: flex;flex-direction:row-reverse;min-height: 100%;">
         {% block content-center %}
-        <div id="suit-center" class="suit-column" style="width: 85%;">
+        <div id="suit-center" class="suit-column" style="width: 85%;position:static">
           {% if not is_popup %}
           {% block breadcrumbs %}
           <ul class="breadcrumb" style="display: flex;align-items: center;">

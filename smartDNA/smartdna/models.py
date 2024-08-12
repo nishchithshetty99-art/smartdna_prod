@@ -1281,8 +1281,9 @@ class applessVerification(models.Model):
     postal_code = models.CharField(verbose_name="Postal Code", max_length=16, default="")
     country = models.CharField(verbose_name="Country", max_length=32, default="") #Snehith 08/11/23
     image = models.FileField(upload_to='appless_scan_images/',max_length=300 ,default=default_image_path)
-    endPoint = models.CharField(verbose_name="Scan Type", max_length=32, default="")
-    scan_type = models.CharField(verbose_name="Scan Type", max_length=32, default="NA")
+    endPoint = models.CharField(verbose_name="End Point", max_length=32, default="")
+    scan_type = models.CharField(verbose_name="Scan Type", max_length=500, default="NA")
+    email_id = models.CharField(verbose_name="User", max_length=256, default="NA")
     
     class Meta:
         verbose_name_plural = 'Appless Scan Monitoring'
@@ -1352,3 +1353,9 @@ class threatProtection(models.Model):
     Threats.allow_tags = True
     Levels.allow_tags = True
     Site.allow_tags = True
+    
+class allowedEmails(models.Model):
+    email_id = models.CharField(verbose_name="Email Id", max_length=60, default="", db_index=True)
+    
+    class Meta:
+        verbose_name_plural = 'Authorised Email Ids'

@@ -11,7 +11,7 @@ MAP_API = False #Enable GMAPs Road API
 MOBILE_OTP_LOGIN = False #NIshchith
 EMAIL_OTP_LOGIN = False #Nishchith
 PARTIAL_DEMO = False #Partial Demo Mode option (Only release)
-ALLOWED_HOSTS = ['smartqr.chickenkiller.com','ec2-52-66-162-33.ap-south-1.compute.amazonaws.com','sneh.chickenkiller.com']
+ALLOWED_HOSTS = ['ec2-13-233-140-252.ap-south-1.compute.amazonaws.com','ec2-43-204-110-122.ap-south-1.compute.amazonaws.com']
 DEMO_MODE = True # testing merge request2222
 DEBUG = True
 TEMPLATE_DEBUG = DEBUG
@@ -22,6 +22,8 @@ EMAIL_USE_SSL = True
 PRECISE_GEOCODE = False #Snehith 08/01/2024
 PROJECT_PATH = os.path.dirname(os.path.realpath(__file__)).split("smartDNA")[0]
 
+ALLOW_GENERATION = True
+
 #MOBILE OTP AWS CONFIG
 aws_access_key_id="AKIAXGLO2C5QIWD7CFW3"
 aws_secret_access_key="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"
@@ -31,7 +33,6 @@ def getJSON():
     # Reading JSON data
     with open(PROJECT_PATH + 'smartDNA/media/settings.json', 'r') as f:
         json_data = json.load(f)
-#    print json_data['email_host']
     return json_data
 
 
@@ -54,9 +55,9 @@ MANAGERS = ADMINS
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',  # Add 'postgresql_psycopg2', 'postgresql', 'mysql', 'sqlite3' or 'oracle'.
-        'NAME': 'smartdnadb',  # Or path to database file if using sqlite3.
+        'NAME': 'testdb',  # Or path to database file if using sqlite3.
         'USER': 'root',  # Not used with sqlite3.
-        'PASSWORD': 'Linksmartdna',  # Not used with sqlite3.
+        'PASSWORD': 'Linksmartdna@3',  # Not used with sqlite3.
         'HOST': '',  # Set to empty string for localhost. Not used with sqlite3.
         'PORT': '',  # Set to empty string for default. Not used with sqlite3.
     }
@@ -310,6 +311,11 @@ SUIT_CONFIG = {
           'label': 'Authorised Phonenumber',
           'icon':'icon-eye-open',
           'url': 'smartdna.reg_nums'
+        },
+        {
+          'label': 'Authorised Email Ids',
+          'icon':'icon-eye-open',
+          'url': 'smartdna.allowedEmails'
         },
         {
           'label': 'Target Branches',

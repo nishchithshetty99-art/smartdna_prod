@@ -3,7 +3,8 @@ from django.contrib import admin
 import json
 from django import forms
 import datetime
-
+from django.conf import settings
+from settings import PARTIAL_DEMO
 depn = os.path.dirname(os.path.realpath(__file__)).split("/")[-1]
 try:
     from django.db.models.loading import get_model
@@ -41,11 +42,25 @@ from core.filter import DateTimeRangeFilter
 from django.conf import settings
 from django.contrib.admin import SimpleListFilter
 from smartdna.models import Loyalty,applessVerification,threatProtection
+Auth_Email = get_model(depn,"allowedEmails")
 
 print('kishortest '+depn, PostmortemImage)
 
 demo_mode = settings.DEMO_MODE
 
+
+class authEmailAdmin(admin.ModelAdmin):
+    ordering = ('-id', )
+    list_display = ('email_id',)
+
+    def get_actions(self, request):
+        actions = super(authEmailAdmin, self).get_actions(request)
+        if demo_mode and str(request.user) == "admin":
+            print ("demo mode")
+        else:
+            del actions['delete_selected']
+        return actions
+    
 class PeriodicAlertFilter(admin.SimpleListFilter):
     title = ('PeriodicAlert')
     parameter_name = 'periodicity'
@@ -608,9 +623,9 @@ class LoyaltyAdmin(admin.ModelAdmin):
 from core.filter import CityFilter
 
 class applessAdmin(admin.ModelAdmin):
-    list_filter = ('status', CityFilter) # Snehith 22/05/24
-    search_fields = ('asset_code',)
-    list_display = ('colored_asset_code','colored_status','scan_time','city','country','thumbnail')
+    list_filter = ('status', CityFilter,'company_name','email_id',) # Snehith 22/05/24
+    search_fields = ('asset_code','scan_type','company_name','email_id',)
+    list_display = ('colored_asset_code','colored_status','email_id','scan_time','city','country','thumbnail')
     def get_actions(self, request):
         actions = super(applessAdmin, self).get_actions(request)
         if demo_mode and str(request.user) == "admin":
@@ -669,3 +684,4 @@ admin.site.register(Not_Scanned_Alerts,Not_Scanned_AlertsAdmin)
 admin.site.register(Loyalty,LoyaltyAdmin) ##Snehith Loyalty
 admin.site.register(applessVerification,applessAdmin)
 admin.site.register(threatProtection,threatAdmin)
+admin.site.register(Auth_Email,authEmailAdmin)

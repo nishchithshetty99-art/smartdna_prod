@@ -70,6 +70,7 @@ OTP_ENABLED = False
 MAP_API = settings.MAP_API
 MOBILE_OTP_ENABLED = settings.MOBILE_OTP_LOGIN
 EMAIL_OTP_ENABLED = settings.EMAIL_OTP_LOGIN
+ENABLE_GENERATION = settings.ALLOW_GENERATION
 
 if MOBILE_OTP_ENABLED or EMAIL_OTP_ENABLED:
     OTP_ENABLED = True
@@ -1413,6 +1414,11 @@ def sms_fetch(request):
 
 @csrf_exempt
 def track_trace_register(request):
+    import os
+    from os import path
+    import datetime
+    from datetime import timedelta
+
     error_code = 0
     global error_codes
     print("track_trace_register")
@@ -1432,6 +1438,7 @@ def track_trace_register(request):
             bufy = scan_rec.read() #newly added
             scan_records = json.loads(bufy.decode('utf-8')) # newly added
             #scan_records = json.load(request.FILES['scan_records']) #old
+            name=str(round(datetime.datetime.utcnow().timestamp() * 1000))
             print(scan_records)
             if RegPhoneNo == True:
                 auth_code = scan_records[0]['auth_code']
@@ -1471,10 +1478,6 @@ def track_trace_register(request):
                 skip_already_reg = False
                 data_entry = True
                 directory = PROJECT_PATH+'smartDNA/media/Anomaly_Doc/'
-                import os
-                from os import path
-                import datetime
-                from datetime import timedelta
                 if not os.path.exists(directory):
                     os.makedirs(directory, mode=0o777)
                 else:
@@ -1487,7 +1490,7 @@ def track_trace_register(request):
                             print(filetime)
                             if filetime < one_day_ago:
                                 os.remove(fil)
-                    name=str(round(datetime.datetime.utcnow().timestamp() * 1000))
+                    #name=str(round(datetime.datetime.utcnow().timestamp() * 1000))
                     p_asset=''
                     for rec in scan_records:
                         if(rec['child_of']=="none"):
@@ -1902,7 +1905,6 @@ def track_trace_register(request):
     #nishu
     from fpdf import FPDF
     import ntpath
-
     try:
         pdf = FPDF()
         pdf.add_page()
@@ -7393,7 +7395,7 @@ def update_interval(request):
             addUserActions(request,"Release Time","Release Timeout Failed to update")
         return render(request, 'admin/release_interval.html',{"value":minutes})
 
-@csrf_exempt
+""" @csrf_exempt
 def verificationApi(request):
     from smartdna.models import applessVerification
     try:
@@ -7457,6 +7459,75 @@ def verificationApi(request):
         print("error", e)
         msg = f"Error: {e}"
         return HttpResponse(msg)
+ """
+ 
+@csrf_exempt
+def verificationApi(request):
+    from smartdna.models import applessVerification
+    try:
+        print("Method Called ------------------------------------>")
+        if request.method == "POST":
+            data = json.loads(request.body.decode('utf-8'))
+            asset_code = data.get('asset_code')
+            scan_time = request.POST.get("scan_time", datetime.datetime.now())
+            status = data.get('status')
+            geo_loc = data.get('geo_location')
+            session_id = data.get('session_id')
+            location = getAddress(geo_loc,None)
+            imageData = data.get('img')
+            scan_type = data.get('scan_type')
+            fname = "/media/appless_scan_images/" + session_id +".png"
+            email_id = data.get('email_id',"None")
+            
+            pic = imageData.replace("data:image/png;base64,", "")
+            pic = base64.b64decode(pic)
+            
+            name = PROJECT_PATH + "smartDNA/media/appless_scan_images/" + session_id +".png"
+            with open(name, 'wb+' , 777) as destination:
+                destination.write(pic)
+
+            code = asset_code 
+            if code.endswith('/'):
+                segments = code.split('/')
+                asset_code = segments[-2]
+                company_name = segments[-3]
+            elif '/' in code:
+	            parts = code.split('/')
+	            asset_code=parts[-1]
+	            company_name=parts[-2]
+            else:
+                asset_code = code
+                company_name = "NA"
+            print("asser " + str(code))
+            
+            x = applessVerification(
+                asset_code=asset_code,
+                status=status,
+                geo_location=geo_loc,  # Corrected variable name
+                scan_time=scan_time,
+                company_name=company_name,
+                street=location['street'],
+                locality=location['locality'],
+                city=location['city'],
+                state=location['state'],
+                postal_code=location['postal_code'],
+                country=location['country'],
+                image = fname,
+                scan_type = scan_type,
+                email_id = email_id
+            )
+            x.save()
+            msg = "Success"
+            print("APPLESS DATA " + msg)
+            return HttpResponse(msg)
+        else:
+            msg = "Invalid request method"
+            return HttpResponse(msg)
+    except Exception as e:
+        print("error", e)
+        msg = f"Error: {e}"
+        return HttpResponse(msg) 
+
 
 @csrf_exempt
 def uploadApplessImage(request):
@@ -7484,16 +7555,17 @@ def uploadApplessImage(request):
         return HttpResponse("Error ")
 
 def iqr_gen(request):
+
     try:
         # settings_file_path = PROJECT_PATH + 'smartDNA/static/json/settings.json'
         # with open(PROJECT_PATH + 'smartDNA/iqrGeneration/status.json') as f:
         #     data1 = json.load(f)
         #     s = data1["qrGenerating"]
         
-        return render(request,'admin/generateIQR.html',)
+        return render(request,'admin/generateIQR.html',{'enablegeneration':ENABLE_GENERATION})
     except Exception as e:
         print("Error " + str(e))
-        return render(request,'admin/generateIQR.html',)
+        return render(request,'admin/generateIQR.html',{'enablegeneration':ENABLE_GENERATION})
     
 @csrf_exempt
 def startGeneration(request):
@@ -7508,6 +7580,7 @@ def startGeneration(request):
             email = request.POST.get('email',None)
             labelSize = request.POST.get('labelSize',None)
             color = request.POST.get('color',None)
+            baseURL = request.POST.get('url',None)
             print("COLOR " + color)
                         
             response = {"startGen": True}
@@ -7517,7 +7590,7 @@ def startGeneration(request):
                 reelSize = int(request.POST.get('reelSize', None))
                 #reelId = request.POST.get('reelID', None)
                 totalLabels = int(request.POST.get('totalLabels', None))
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"generating":"No","email":email,"totalLabels":totalLabels,"labelSize":labelSize,"color":color}
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"startQr":startQr,"reelSize":reelSize,"generating":"No","email":email,"totalLabels":totalLabels,"labelSize":labelSize,"color":color,"baseURL":baseURL}
                 
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None
@@ -7544,7 +7617,7 @@ def startGeneration(request):
                 if not checkData == "Valid Excel":
                     return JsonResponse({"startGen": False,"errorCode":checkData})
                 print(excelFile)
-                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email,"labelSize":labelSize,"color":color}
+                data = {"sessionId":sessionId,"svgType":svgType,"sequential":sequential,"qrColumn":qrColumn,"reelSize":reelSize,"reelIdColumn":reelIdColumn,"generating":"No","excelFile":filePath,"email":email,"labelSize":labelSize,"color":color,"baseURL":baseURL}
                 # addJsonData(json_string)
                 oldJson = readJsonData()
                 json_data = json.loads(oldJson) if oldJson else None
@@ -7565,7 +7638,7 @@ def startGeneration(request):
     except Exception as e:
         print("Error:", str(e))
         return JsonResponse({"startGen": False, "Error": str(e)})  # Include error message
-    
+        
 def download_zipfile(request, filename):
     # from django.core.files.base import FileWrapper
     WORK_PATH = os.path.join(PROJECT_PATH,"smartDNA")
@@ -7630,3 +7703,18 @@ def serve_assetlinks_txt(request):
         return response
     else:
         return HttpResponseNotFound('assetlinks.txt not found')
+
+@csrf_exempt
+def fetchAuthEmails(request):
+    from smartdna.models import allowedEmails
+    try:
+        emails = allowedEmails.objects.all()
+        val = ''
+        for i in emails:
+            val += i.email_id + ","
+            print("Email " + str(i.email_id))
+        json_data = {"domain_names":val}
+        return JsonResponse({"domain_names":val,"error":False})
+    except Exception as e:
+        print("Fetch Error Occured ",e)
+        return JsonResponse({"domain_names":val,"error":True})
